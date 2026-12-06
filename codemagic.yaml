@@ -10,9 +10,9 @@ workflows:
       vars:
         XCODE_WORKSPACE: "ios/App/App.xcworkspace"
         XCODE_SCHEME: "App"
-    node: 20
-    xcode: latest
-    cocoapods: default
+      node: 20
+      xcode: latest
+      cocoapods: default
     scripts:
       - name: Install dependencies
         script: |
