@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>SnowRail</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .brand-font {
+            font-family: 'Plus Jakarta Sans', 'Nunito', sans-serif;
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #E0F2FE 55%, #DBEAFE 100%);
+            margin: 0;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            overflow: hidden;
+            touch-action: none;
+        }
+        .snow-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 22px 45px -15px rgba(15, 23, 42, 0.14), 0 4px 14px -2px rgba(14, 165, 233, 0.08);
+        }
+        .btn-pill {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+        }
+        .btn-pill:active {
+            transform: scale(0.95);
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-7px) scale(1.02); }
+        }
+        .float-anim {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.88); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .modal-pop {
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            50% { transform: translateX(4px); }
+            75% { transform: translateX(-2px); }
+        }
+        .board-shake {
+            animation: gentleShake 0.28s ease-in-out;
+        }
+        @keyframes snowFall {
+            0% { transform: translateY(-10vh) translateX(0px) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.9; }
+            50% { transform: translateY(45vh) translateX(14px) rotate(180deg); }
+            100% { transform: translateY(108vh) translateX(-10px) rotate(360deg); opacity: 0.15; }
+        }
+        .snowflake {
+            position: absolute;
+            top: -10%;
+            pointer-events: none;
+            animation: snowFall linear infinite;
+        }
+        @keyframes fingerSwipeDemo {
+            0%   { transform: translate(18px, 28px) scale(1); opacity: 0; }
+            15%  { transform: translate(18px, 28px) scale(0.88); opacity: 1; }
+            45%  { transform: translate(62px, 28px) scale(0.88); opacity: 1; }
+            75%  { transform: translate(106px, 28px) scale(0.88); opacity: 1; }
+            90%  { transform: translate(106px, 28px) scale(1); opacity: 0; }
+            100% { transform: translate(18px, 28px) scale(1); opacity: 0; }
+        }
+        @keyframes cellMark1 {
+            0%, 14% { opacity: 0; transform: scale(0.5); }
+            20%, 88% { opacity: 1; transform: scale(1); }
+            95%, 100% { opacity: 0; transform: scale(0.5); }
+        }
+        @keyframes cellMark2 {
+            0%, 42% { opacity: 0; transform: scale(0.5); }
+            48%, 88% { opacity: 1; transform: scale(1); }
+            95%, 100% { opacity: 0; transform: scale(0.5); }
+        }
+        @keyframes cellMark3 {
+            0%, 70% { opacity: 0; transform: scale(0.5); }
+            76%, 88% { opacity: 1; transform: scale(1); }
+            95%, 100% { opacity: 0; transform: scale(0.5); }
+        }
+        @keyframes doubleTapFinger {
+            0%, 100% { transform: translate(62px, 26px) scale(1); }
+            20% { transform: translate(62px, 26px) scale(0.82); }
+            32% { transform: translate(62px, 26px) scale(1); }
+            45% { transform: translate(62px, 26px) scale(0.82); }
+            58% { transform: translate(62px, 26px) scale(1); }
+        }
+        @keyframes railRevealDemo {
+            0%, 44% { opacity: 0; transform: scale(0.7); }
+            52%, 90% { opacity: 1; transform: scale(1); }
+            98%, 100% { opacity: 0; transform: scale(0.7); }
+        }
+        @keyframes tapRipple {
+            0%, 42% { opacity: 0; transform: scale(0.4); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+            70%, 100% { opacity: 0; transform: scale(1.6); }
+        }
+        .anim-swipe-finger { animation: fingerSwipeDemo 2.8s ease-in-out infinite; }
+        .anim-mark-1 { animation: cellMark1 2.8s ease-in-out infinite; }
+        .anim-mark-2 { animation: cellMark2 2.8s ease-in-out infinite; }
+        .anim-mark-3 { animation: cellMark3 2.8s ease-in-out infinite; }
+        .anim-dtap-finger { animation: doubleTapFinger 2.4s ease-in-out infinite; }
+        .anim-rail-reveal { animation: railRevealDemo 2.4s ease-in-out infinite; }
+        .anim-ripple { animation: tapRipple 2.4s ease-in-out infinite; }
+
+        .rail-track-fill {
+            background-color: #9F1239;
+            background-image:
+                linear-gradient(to bottom, transparent 22%, #FDE68A 22%, #FDE68A 32%, transparent 32%, transparent 68%, #FDE68A 68%, #FDE68A 78%, transparent 78%),
+                repeating-linear-gradient(to right, transparent 0px, transparent 8px, #D97706 8px, #D97706 13px, transparent 13px, transparent 21px);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col items-center justify-between py-4 px-3 sm:py-6">
+
+    <!-- FERAH & RAY ANİMASYONLU AÇILIŞ / LOADING EKRANI -->
+    <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 text-center transition-opacity duration-500 overflow-hidden"
+         style="background: radial-gradient(circle at 50% 25%, #FFFFFF 0%, #E0F2FE 58%, #DBEAFE 100%);">
+        <div class="snowflake text-base text-sky-400/50" style="left: 10%; animation-duration: 5.5s; animation-delay: 0s;">❄</div>
+        <div class="snowflake text-xs text-amber-400/60" style="left: 25%; animation-duration: 6.8s; animation-delay: 1s;">✦</div>
+        <div class="snowflake text-lg text-sky-400/40" style="left: 44%; animation-duration: 6.2s; animation-delay: 0.4s;">❄</div>
+        <div class="snowflake text-sm text-sky-400/50" style="left: 68%; animation-duration: 5.8s; animation-delay: 1.5s;">❄</div>
+        <div class="snowflake text-xs text-amber-400/60" style="left: 86%; animation-duration: 6.4s; animation-delay: 0.8s;">✦</div>
+
+        <!-- Seçilen Özel İkon Görseli -->
+        <div class="relative mb-5 flex items-center justify-center">
+            <div class="float-anim relative w-32 h-32 sm:w-36 sm:h-36 rounded-[34px] overflow-hidden shadow-2xl shadow-sky-950/25 border-2 border-white/90">
+                <svg viewBox="0 0 256 256" class="w-full h-full block">
+                    <defs>
+                        <radialGradient id="sleighBg" cx="52%" cy="44%" r="60%">
+                            <stop offset="0%" stop-color="#1D6FA5"/>
+                            <stop offset="52%" stop-color="#0B294A"/>
+                            <stop offset="100%" stop-color="#061426"/>
+                        </radialGradient>
+                        <linearGradient id="sleighVelvet" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#E11D48"/>
+                            <stop offset="55%" stop-color="#9F1239"/>
+                            <stop offset="100%" stop-color="#5C0922"/>
+                        </linearGradient>
+                        <linearGradient id="goldTrim" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FEF08A"/>
+                            <stop offset="48%" stop-color="#F59E0B"/>
+                            <stop offset="100%" stop-color="#B45309"/>
+                        </linearGradient>
+                        <linearGradient id="woodTie" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#C68B59"/>
+                            <stop offset="100%" stop-color="#7C4A21"/>
+                        </linearGradient>
+                        <linearGradient id="steelRail" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#F8FAFC"/>
+                            <stop offset="55%" stop-color="#CBD5E1"/>
+                            <stop offset="100%" stop-color="#64748B"/>
+                        </linearGradient>
+                        <linearGradient id="snowCap" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFFFFF"/>
+                            <stop offset="100%" stop-color="#BAE6FD"/>
+                        </linearGradient>
+                    </defs>
+
+                    <rect width="256" height="256" fill="url(#sleighBg)"/>
+
+                    <!-- Hafif kar taneleri ve ışıltılar -->
+                    <g fill="#BAE6FD" opacity="0.28">
+                        <circle cx="54" cy="64" r="2.2"/>
+                        <circle cx="198" cy="58" r="2.6"/>
+                        <circle cx="46" cy="158" r="1.8"/>
+                        <circle cx="212" cy="152" r="2.2"/>
+                        <circle cx="152" cy="206" r="2.4"/>
+                        <path d="M84 44v14M77 51h14M79 46l10 10M89 46l-10 10" stroke="#BAE6FD" stroke-width="1.6" stroke-linecap="round"/>
+                        <path d="M174 82v12M168 88h12" stroke="#BAE6FD" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M138 192v12M132 198h12" stroke="#BAE6FD" stroke-width="1.5" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Yumuşak alt gölge -->
+                    <ellipse cx="132" cy="186" rx="74" ry="26" fill="#030B16" opacity="0.55"/>
+
+                    <!-- Ahşap Traversler ve Karlı Raylar -->
+                    <g>
+                        <!-- Travers 1 -->
+                        <polygon points="44,174 66,185 84,175 62,164" fill="url(#woodTie)" stroke="#45230A" stroke-width="1.5"/>
+                        <path d="M46 172 Q56 165 67 171 L62 175 Q52 171 46 172 Z" fill="url(#snowCap)"/>
+                        <circle cx="64" cy="176" r="2.2" fill="url(#goldTrim)"/>
+
+                        <!-- Travers 2 -->
+                        <polygon points="72,158 94,169 112,159 90,148" fill="url(#woodTie)" stroke="#45230A" stroke-width="1.5"/>
+                        <path d="M74 156 Q84 149 95 155 L90 159 Q80 155 74 156 Z" fill="url(#snowCap)"/>
+                        <circle cx="92" cy="160" r="2.2" fill="url(#goldTrim)"/>
+
+                        <!-- Travers 3 -->
+                        <polygon points="100,142 122,153 140,143 118,132" fill="url(#woodTie)" stroke="#45230A" stroke-width="1.5"/>
+                        <path d="M102 140 Q112 133 123 139 L118 143 Q108 139 102 140 Z" fill="url(#snowCap)"/>
+                        <circle cx="120" cy="144" r="2.2" fill="url(#goldTrim)"/>
+
+                        <!-- Travers 4 -->
+                        <polygon points="128,126 150,137 168,127 146,116" fill="url(#woodTie)" stroke="#45230A" stroke-width="1.5"/>
+                        <path d="M130 124 Q140 117 151 123 L146 127 Q136 123 130 124 Z" fill="url(#snowCap)"/>
+                        <circle cx="148" cy="128" r="2.2" fill="url(#goldTrim)"/>
+
+                        <!-- Travers 5 -->
+                        <polygon points="156,110 178,121 196,111 174,100" fill="url(#woodTie)" stroke="#45230A" stroke-width="1.5"/>
+                        <path d="M158 108 Q168 101 179 107 L174 111 Q164 107 158 108 Z" fill="url(#snowCap)"/>
+                        <circle cx="176" cy="112" r="2.2" fill="url(#goldTrim)"/>
+
+                        <!-- Travers 6 -->
+                        <polygon points="184,94 206,105 224,95 202,84" fill="url(#woodTie)" stroke="#45230A" stroke-width="1.5"/>
+                        <path d="M186 92 Q196 85 207 91 L202 95 Q192 91 186 92 Z" fill="url(#snowCap)"/>
+                        <circle cx="204" cy="96" r="2.2" fill="url(#goldTrim)"/>
+
+                        <!-- Sol Çelik Ray -->
+                        <path d="M40 168 L198 78 L206 82 L48 172 Z" fill="url(#steelRail)" stroke="#334155" stroke-width="1.4"/>
+                        <!-- Sağ Çelik Ray -->
+                        <path d="M68 182 L226 92 L234 96 L76 186 Z" fill="url(#steelRail)" stroke="#334155" stroke-width="1.4"/>
+                    </g>
+
+                    <!-- Hediye Paketleri (Kızağın Arkasında) -->
+                    <g>
+                        <!-- Mor kutu -->
+                        <polygon points="146,74 162,65 176,72 160,81" fill="#A855F7"/>
+                        <polygon points="146,74 160,81 160,99 146,92" fill="#7E22CE"/>
+                        <polygon points="160,81 176,72 176,90 160,99" fill="#581C87"/>
+                        <path d="M154 70 L168 77 M161 66 L161 98" stroke="#FBBF24" stroke-width="2.4"/>
+
+                        <!-- Kırmızı kutu -->
+                        <polygon points="162,82 178,73 192,80 176,89" fill="#F43F5E"/>
+                        <polygon points="162,82 176,89 176,107 162,100" fill="#BE123C"/>
+                        <polygon points="176,89 192,80 192,98 176,107" fill="#881337"/>
+                        <path d="M170 78 L184 85 M177 74 L177 106" stroke="#FDE047" stroke-width="2.4"/>
+
+                        <!-- Altın/bej kutu -->
+                        <polygon points="142,90 158,81 172,88 156,97" fill="#FCD34D"/>
+                        <polygon points="142,90 156,97 156,115 142,108" fill="#D97706"/>
+                        <polygon points="156,97 172,88 172,106 156,115" fill="#92400E"/>
+                        <path d="M150 86 L164 93 M157 82 L157 114" stroke="#E11D48" stroke-width="2.4"/>
+                    </g>
+
+                    <!-- Noel Baba Figürü -->
+                    <g>
+                        <!-- Gövde -->
+                        <path d="M112 118 Q116 92 138 92 Q154 92 154 114 L148 128 L112 126 Z" fill="#E11D48"/>
+                        <!-- Kemer -->
+                        <path d="M114 114 L151 112" stroke="#1E293B" stroke-width="4.5"/>
+                        <rect x="128" y="109" width="8" height="7" rx="1.5" fill="none" stroke="#FBBF24" stroke-width="2"/>
+                        <!-- Yüz -->
+                        <circle cx="128" cy="84" r="13" fill="#FDE68A"/>
+                        <!-- Sakal -->
+                        <path d="M115 84 Q115 101 129 101 Q143 101 143 85 Q136 89 128 88 Q120 88 115 84 Z" fill="#FFFFFF"/>
+                        <!-- Bıyık -->
+                        <path d="M121 86 Q126 83 129 86 Q132 83 137 86" fill="none" stroke="#F8FAFC" stroke-width="3.2" stroke-linecap="round"/>
+                        <!-- Gözler & Yanaklar -->
+                        <circle cx="123" cy="81" r="1.6" fill="#1E293B"/>
+                        <circle cx="133" cy="81" r="1.6" fill="#1E293B"/>
+                        <circle cx="120" cy="85" r="2.3" fill="#FDA4AF" opacity="0.65"/>
+                        <!-- Noel Şapkası -->
+                        <path d="M114 78 Q122 58 144 64 Q152 67 154 75 L115 80 Z" fill="#E11D48"/>
+                        <path d="M113 77 Q129 73 144 76" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+                        <circle cx="155" cy="76" r="5" fill="#FFFFFF"/>
+                    </g>
+
+                    <!-- Altın Kızak Kızakları (Skates) -->
+                    <path d="M84 152 L176 100" stroke="url(#goldTrim)" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M74 162 L172 106 Q186 98 184 86" fill="none" stroke="url(#goldTrim)" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M98 142 L98 158 M152 112 L152 128" stroke="url(#goldTrim)" stroke-width="4.5" stroke-linecap="round"/>
+
+                    <!-- Bordo Kadife Kızak Gövdesi -->
+                    <path d="M76 112 Q84 128 116 124 Q154 118 176 92 Q182 122 158 138 L94 148 Q74 146 76 112 Z"
+                          fill="url(#sleighVelvet)" stroke="url(#goldTrim)" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Üst kenar altın kıvrımı -->
+                    <path d="M76 112 Q70 104 78 98 Q86 94 90 104" fill="none" stroke="url(#goldTrim)" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M176 92 Q184 84 190 90 Q194 96 184 104" fill="none" stroke="url(#goldTrim)" stroke-width="4.5" stroke-linecap="round"/>
+
+                    <!-- Altın Fener -->
+                    <path d="M86 118 L86 125" stroke="url(#goldTrim)" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="86" cy="133" r="14" fill="#FDE047" opacity="0.22"/>
+                    <polygon points="80,126 92,126 95,138 77,138" fill="#FEF08A" stroke="#B45309" stroke-width="1.8"/>
+                    <polygon points="78,126 86,121 94,126" fill="#D97706"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Sade Marka Başlığı -->
+        <h1 class="brand-font text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-800 mb-6">
+            Snow<span class="text-sky-600">Rail</span>
+        </h1>
+
+        <!-- Büyütülmüş Tek Renk Ray Döşemeli İlerleme Çubuğu + %100'de Geçen Noel Kızağı -->
+        <div class="relative w-72 sm:w-80 mb-3">
+            <div id="loading-sleigh" class="absolute -top-8 left-0 text-3xl pointer-events-none opacity-0 transition-all duration-700 ease-in-out z-10 drop-shadow">
+                🛷
+            </div>
+            <div class="w-full h-5 bg-white/95 rounded-full overflow-hidden border-2 border-slate-200/90 p-0.5 shadow-inner">
+                <div id="loading-bar" class="rail-track-fill h-full rounded-full transition-all duration-150" style="width: 8%;"></div>
+            </div>
+        </div>
+
+        <span id="loading-percent" class="text-xs font-black text-slate-500 tracking-widest mb-5">8%</span>
+
+        <!-- Rastgele Rahatlatıcı / Zihin Egzersizi Notu -->
+        <div class="max-w-xs bg-white/80 backdrop-blur-sm px-4 py-2.5 rounded-2xl border border-sky-100 shadow-sm">
+            <p id="loading-tip" class="text-xs font-bold text-slate-600 leading-relaxed">
+                Günde 20 dakika ray bulmacası çözmek zihni dinginleştirir ve uykuya geçişi kolaylaştırır.
+            </p>
+        </div>
+    </div>
+
+    <!-- Üst Başlık ve Bilgi Alanı -->
+    <header class="w-full max-w-md flex flex-col items-center text-center">
+        <div class="flex items-center justify-between w-full px-1 mb-1">
+            <!-- Yıldız & Sıralama Göstergesi -->
+            <button id="leaderboard-btn" class="btn-pill flex items-center gap-1.5 bg-white/95 px-3 py-1.5 rounded-full shadow-sm border border-amber-200/80 hover:bg-amber-50/60">
+                <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+                <span id="score-display" class="text-sm font-black text-slate-800">0</span>
+                <span class="text-slate-300 text-xs">•</span>
+                <span id="rank-badge" class="text-xs font-extrabold text-amber-700">#50</span>
+            </button>
+
+            <!-- Oyun Adı: Sade ve Şık SnowRail -->
+            <div class="flex items-center gap-1.5 px-2 py-0.5">
+                <svg class="w-4 h-4 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07L19.07 4.93"/>
+                </svg>
+                <h1 class="brand-font text-xl sm:text-2xl font-extrabold tracking-tight text-slate-800">
+                    Snow<span class="text-sky-600">Rail</span>
+                </h1>
+            </div>
+
+            <!-- Sağ Üst Butonlar: Nasıl Oynanır (?) + Ayarlar (⚙️) -->
+            <div class="flex items-center gap-1.5">
+                <button id="help-btn" class="btn-pill bg-white/95 w-8 h-8 rounded-full shadow-sm border border-sky-100 text-sky-700 font-black text-sm flex items-center justify-center hover:bg-sky-50" aria-label="Nasıl Oynanır">
+                    ?
+                </button>
+                <button id="settings-btn" class="btn-pill bg-white/95 p-2 rounded-full shadow-sm border border-sky-100 text-slate-600 hover:text-slate-900" aria-label="Ayarlar">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-2 mt-1">
+            <span id="difficulty-badge" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                Normal
+            </span>
+            <p id="level-subtitle" class="text-xs sm:text-sm font-bold text-slate-600">
+                Bölüm 1 • 5×5
+            </p>
+            <span id="streak-badge" class="hidden text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                🔥 2x Seri
+            </span>
+        </div>
+    </header>
+
+    <!-- Ana Oyun Alanı (Üstünde Ortalanmış 3 Soft Kırmızı Kalp Can + Tahta) -->
+    <main class="flex-1 w-full max-w-md flex flex-col items-center justify-center my-1 gap-3">
+        <!-- 3 Adet Soft Kırmızımsı Kalp Can Göstergesi (Tahtaya yakın ve ortada) -->
+        <div id="lives-bar" class="flex items-center justify-center gap-3 bg-white/85 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm border border-rose-100/80" aria-label="Canlar"></div>
+
+        <div id="canvas-wrapper" class="relative w-full aspect-square max-w-[410px] snow-card rounded-3xl p-2.5 sm:p-3.5 border border-white">
+            <canvas id="gameCanvas" class="w-full h-full block rounded-2xl cursor-pointer"></canvas>
+        </div>
+    </main>
+
+    <!-- Alt Kontrol Paneli -->
+    <footer class="w-full max-w-md flex flex-col items-center gap-2.5 relative">
+        <!-- Gizli Ray Seçim Paleti -->
+        <div id="shape-picker" class="hidden modal-pop bg-white/95 backdrop-blur-md px-3 py-2 rounded-2xl shadow-xl border border-amber-200/80 flex items-center justify-center gap-1.5">
+            <button data-shape="LR" class="shape-opt w-10 h-10 rounded-xl bg-slate-50 hover:bg-sky-100 active:scale-95 flex items-center justify-center border border-slate-200 transition" title="Yatay">
+                <svg class="w-6 h-6" viewBox="0 0 32 32">
+                    <line x1="6" y1="8" x2="6" y2="24" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="16" y1="8" x2="16" y2="24" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="26" y1="8" x2="26" y2="24" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="2" y1="12" x2="30" y2="12" stroke="#0F172A" stroke-width="2.2"/><line x1="2" y1="20" x2="30" y2="20" stroke="#0F172A" stroke-width="2.2"/>
+                </svg>
+            </button>
+            <button data-shape="BT" class="shape-opt w-10 h-10 rounded-xl bg-slate-50 hover:bg-sky-100 active:scale-95 flex items-center justify-center border border-slate-200 transition" title="Dikey">
+                <svg class="w-6 h-6" viewBox="0 0 32 32">
+                    <line x1="8" y1="6" x2="24" y2="6" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="8" y1="16" x2="24" y2="16" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="8" y1="26" x2="24" y2="26" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="12" y1="2" x2="12" y2="30" stroke="#0F172A" stroke-width="2.2"/><line x1="20" y1="2" x2="20" y2="30" stroke="#0F172A" stroke-width="2.2"/>
+                </svg>
+            </button>
+            <button data-shape="LT" class="shape-opt w-10 h-10 rounded-xl bg-slate-50 hover:bg-sky-100 active:scale-95 flex items-center justify-center border border-slate-200 transition" title="Sol-Üst">
+                <svg class="w-6 h-6" viewBox="0 0 32 32">
+                    <line x1="8" y1="4" x2="22" y2="7" stroke="#B87D4B" stroke-width="2.8" stroke-linecap="round"/><line x1="6" y1="11" x2="17" y2="18" stroke="#B87D4B" stroke-width="2.8" stroke-linecap="round"/><line x1="3" y1="19" x2="9" y2="24" stroke="#B87D4B" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M 12 2 A 10 10 0 0 1 2 12" fill="none" stroke="#0F172A" stroke-width="2.2"/><path d="M 20 2 A 18 18 0 0 1 2 20" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+                </svg>
+            </button>
+            <button data-shape="RT" class="shape-opt w-10 h-10 rounded-xl bg-slate-50 hover:bg-sky-100 active:scale-95 flex items-center justify-center border border-slate-200 transition" title="Sağ-Üst">
+                <svg class="w-6 h-6" viewBox="0 0 32 32">
+                    <line x1="24" y1="4" x2="10" y2="7" stroke="#B87D4B" stroke-width="2.8" stroke-linecap="round"/><line x1="26" y1="11" x2="15" y2="18" stroke="#B87D4B" stroke-width="2.8" stroke-linecap="round"/><line x1="29" y1="19" x2="23" y2="24" stroke="#B87D4B" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M 20 2 A 10 10 0 0 0 30 12" fill="none" stroke="#0F172A" stroke-width="2.2"/><path d="M 12 2 A 18 18 0 0 0 30 20" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+                </svg>
+            </button>
+            <button data-shape="BR" class="shape-opt w-10 h-10 rounded-xl bg-slate-50 hover:bg-sky-100 active:scale-95 flex items-center justify-center border border-slate-200 transition" title="Sağ-Alt">
+                <svg class="w-6 h-6" viewBox="0 0 32 32">
+                    <line x1="24" y1="28" x2="10" y2="25" stroke="#B87D4B" stroke-width="2.8" stroke-linecap="round"/><line x1="26" y1="21" x2="15" y2="14" stroke="#B87D4B" stroke-width="2.8" stroke-linecap="round"/><line x1="29" y1="13" x2="23" y2="8" stroke="#B87D4B" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M 30 20 A 10 10 0 0 0 20 30" fill="none" stroke="#0F172A" stroke-width="2.2"/><path d="M 30 12 A 18 18 0 0 0 12 30" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+                </svg>
+            </button>
+            <button data-shape="BL" class="shape-opt w-10 h-10 rounded-xl bg-slate-50 hover:bg-sky-100 active:scale-95 flex items-center justify-center border border-slate-200 transition" title="Sol-Alt">
+                <svg class="w-6 h-6" viewBox="0 0 32 32">
+                    <line x1="8" y1="28" x2="22" y2="25" stroke="#B87D4B" stroke-width="2.8" stroke-linecap="round"/><line x1="6" y1="21" x2="17" y2="14" stroke="#B87D4B" stroke-width="2.8" stroke-linecap="round"/><line x1="3" y1="13" x2="9" y2="8" stroke="#B87D4B" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M 2 20 A 10 10 0 0 1 12 30" fill="none" stroke="#0F172A" stroke-width="2.2"/><path d="M 2 12 A 18 18 0 0 1 20 30" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+                </svg>
+            </button>
+            <button id="shape-auto-btn" data-shape="AUTO" class="shape-opt px-2.5 h-10 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-95 text-[11px] font-black text-amber-800 border border-amber-200 transition" title="Otomatik Bağla">
+                Oto
+            </button>
+        </div>
+
+        <div class="w-full flex items-center justify-center gap-2 sm:gap-2.5">
+            <!-- İpucu Butonu -->
+            <button id="hint-btn" class="btn-pill relative flex items-center gap-1.5 bg-white hover:bg-amber-50/60 text-slate-800 font-extrabold text-xs sm:text-sm px-3.5 sm:px-4 py-3 rounded-2xl shadow-md border border-slate-100">
+                <span class="text-base">💡</span>
+                <span id="btn-hint-label">İpucu</span>
+                <span id="hint-badge" class="absolute -top-2 -right-2 bg-amber-600 text-white text-xs font-black w-6 h-6 rounded-full flex items-center justify-center shadow-sm border-2 border-white">
+                    3
+                </span>
+            </button>
+
+            <!-- Ray Seç Butonu -->
+            <button id="rotate-btn" class="btn-pill flex items-center gap-1.5 bg-white hover:bg-sky-50 text-slate-800 font-extrabold text-xs sm:text-sm px-3.5 sm:px-4 py-3 rounded-2xl shadow-md border border-slate-100">
+                <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M20.49 9A9 9 0 005.64 5.64L4 7m16 10l-1.64 1.36A9 9 0 013.51 15"/>
+                </svg>
+                <span id="btn-rotate-label">Ray Seç</span>
+            </button>
+
+            <!-- Sıfırla Butonu -->
+            <button id="reset-btn" class="btn-pill flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xs sm:text-sm px-3.5 sm:px-4 py-3 rounded-2xl shadow-md border border-slate-100">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                <span id="btn-reset-label">Sıfırla</span>
+            </button>
+
+            <!-- Yeni Bölüm Butonu -->
+            <button id="skip-btn" class="btn-pill flex items-center gap-1 bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-md">
+                <span id="btn-new-label">Yeni</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+    </footer>
+
+    <!-- AYARLAR MODALI -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm hidden items-center justify-center p-4 z-40">
+        <div class="modal-pop bg-white rounded-3xl p-6 max-w-xs w-full shadow-2xl border border-slate-100 relative">
+            <button id="close-settings-btn" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-700 p-1.5 rounded-full">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </div>
+                <h3 id="set-title" class="text-lg font-black text-slate-800">Ayarlar</h3>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center justify-between bg-slate-50 px-4 py-3 rounded-2xl border border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">🔊</span>
+                        <span id="set-sound-label" class="text-sm font-extrabold text-slate-700">Efekt Sesleri</span>
+                    </div>
+                    <button id="toggle-sound-btn" class="w-12 h-7 rounded-full bg-emerald-500 p-1 transition-colors flex items-center">
+                        <span id="toggle-sound-knob" class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between bg-slate-50 px-4 py-3 rounded-2xl border border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">📳</span>
+                        <span id="set-haptic-label" class="text-sm font-extrabold text-slate-700">Titreşim</span>
+                    </div>
+                    <button id="toggle-haptic-btn" class="w-12 h-7 rounded-full bg-emerald-500 p-1 transition-colors flex items-center">
+                        <span id="toggle-haptic-knob" class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between bg-slate-50 px-4 py-3 rounded-2xl border border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+                        </svg>
+                        <span id="set-lang-label" class="text-sm font-extrabold text-slate-700">Dil</span>
+                    </div>
+                    <div class="flex items-center bg-white p-1 rounded-xl border border-slate-200 gap-1">
+                        <button id="lang-tr-btn" class="px-2.5 py-1 rounded-lg text-xs font-black bg-slate-800 text-white transition">TR</button>
+                        <button id="lang-en-btn" class="px-2.5 py-1 rounded-lg text-xs font-black text-slate-500 hover:text-slate-800 transition">EN</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bildirim Toast -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-800/90 text-white text-xs font-extrabold px-4 py-2 rounded-full shadow-lg pointer-events-none opacity-0 transition-opacity duration-200 z-40">
+        Bildirim
+    </div>
+
+    <!-- İNTERAKTİF PARMAK GÖSTERİMLİ TUTORIAL MODALI -->
+    <div id="tutorial-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-40">
+        <div class="modal-pop bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl border border-sky-100">
+            <div class="flex items-center justify-center gap-1.5 mb-4">
+                <span id="tut-dot-0" class="w-6 h-2 rounded-full bg-slate-800 transition-all"></span>
+                <span id="tut-dot-1" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></span>
+                <span id="tut-dot-2" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></span>
+                <span id="tut-dot-3" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></span>
+            </div>
+
+            <div id="tut-visual" class="w-full h-28 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-sky-50 via-white to-amber-50/70 border border-sky-100 flex items-center justify-center relative overflow-hidden shadow-inner"></div>
+
+            <span id="tut-badge" class="inline-block text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 mb-1.5">
+                Adım 1 / 4
+            </span>
+            <h3 id="tut-title" class="text-lg font-black text-slate-800">Kızağı İstasyonuna Ulaştır</h3>
+            <p id="tut-desc" class="text-xs sm:text-sm font-semibold text-slate-500 mt-1.5 mb-6 leading-relaxed px-1">
+                Soldaki Noel Baba kızağını sağdaki istasyona kesintisiz bir tren hattıyla bağla.
+            </p>
+
+            <div class="flex items-center gap-2">
+                <button id="tut-skip-btn" class="btn-pill px-3.5 py-3 rounded-2xl text-xs font-extrabold text-slate-400 hover:text-slate-600">
+                    Atla
+                </button>
+                <button id="tut-next-btn" class="btn-pill flex-1 bg-gradient-to-r from-slate-800 via-indigo-900 to-slate-800 text-white font-extrabold py-3 rounded-2xl shadow-md text-sm">
+                    Devam Et →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bölüm Tamamlandı Modalı -->
+    <div id="win-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4 z-40">
+        <div class="modal-pop bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl border border-sky-100">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-rose-50 to-amber-50 flex items-center justify-center text-3xl float-anim shadow-inner border border-amber-100">
+                🛷
+            </div>
+            <div id="win-diff-tag" class="inline-block text-[11px] font-black px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 mb-1">
+                Süper Zor Tamamlandı
+            </div>
+            <h2 id="win-title" class="text-xl font-black text-slate-800">Harika Hat!</h2>
+            <p id="win-desc" class="text-sm font-semibold text-slate-500 mt-1 mb-5">
+                +4 Yıldız kazandın! Sıralaman: #38
+            </p>
+            <button id="next-level-btn" class="btn-pill w-full bg-gradient-to-r from-slate-800 via-indigo-900 to-slate-800 text-white font-extrabold py-3.5 rounded-2xl shadow-lg text-base">
+                Sonraki Bölüm →
+            </button>
+        </div>
+    </div>
+
+    <!-- Can Bitti / Yeniden Başla Modalı -->
+    <div id="gameover-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-40">
+        <div class="modal-pop bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl border border-rose-100">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-slate-100 flex items-center justify-center shadow-inner border border-slate-200">
+                <svg class="w-9 h-9 text-slate-400" viewBox="0 0 36 36" fill="none">
+                    <path d="M18 30C18 30 6 22 6 13.5C6 9.5 9 6.5 12.8 6.5C15 6.5 17 7.6 18 9.4C19 7.6 21 6.5 23.2 6.5C27 6.5 30 9.5 30 13.5C30 22 18 30 18 30Z" fill="#CBD5E1"/>
+                </svg>
+            </div>
+            <h2 id="go-title" class="text-xl font-black text-slate-800">Canların Tükendi!</h2>
+            <p id="go-desc" class="text-xs sm:text-sm font-semibold text-slate-500 mt-1 mb-5">
+                3 yanlış ray yerleşimi yaptın ve seri sıfırlandı. Bu bölümü baştan denemek ister misin?
+            </p>
+            <button id="retry-level-btn" class="btn-pill w-full bg-gradient-to-r from-rose-700 via-rose-600 to-rose-700 text-white font-extrabold py-3.5 rounded-2xl shadow-lg shadow-rose-600/20 text-base">
+                ↻ Yeniden Başla
+            </button>
+        </div>
+    </div>
+
+    <!-- Liderlik Tablosu / Sıralama Modalı -->
+    <div id="leaderboard-modal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm hidden items-center justify-center p-4 z-40">
+        <div class="modal-pop bg-white rounded-3xl p-5 max-w-xs w-full shadow-2xl border border-slate-100 relative">
+            <button id="close-lb-btn" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-700 p-1.5 rounded-full">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+            <div class="text-center mb-3">
+                <span class="text-2xl">🏆</span>
+                <h3 id="lb-title" class="text-lg font-black text-slate-800">Kış Ligi Sıralaması</h3>
+                <p id="lb-subtitle" class="text-xs font-bold text-slate-500">Şu an 50. sıradasın</p>
+            </div>
+            <div id="lb-list" class="max-h-64 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- İpucu Bitti / Reklam & Satın Alma Modalı -->
+    <div id="shop-modal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm hidden items-center justify-center p-4 z-40">
+        <div class="modal-pop bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl border border-slate-100 relative">
+            <button id="close-shop-btn" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-700 p-1.5 rounded-full">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-50 flex items-center justify-center text-2xl">
+                💡
+            </div>
+            <h3 id="shop-title" class="text-lg font-black text-slate-800">İpucu Hakkın Bitti</h3>
+            <p id="shop-desc" class="text-xs font-semibold text-slate-500 mt-1 mb-5">
+                Doğru bir ray parçasını açmak için kısa bir reklam izleyebilir veya paket alabilirsin.
+            </p>
+
+            <div class="space-y-2.5">
+                <button id="watch-ad-btn" class="btn-pill w-full flex items-center justify-between bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-4 py-3.5 rounded-2xl shadow-md shadow-emerald-500/20 text-sm">
+                    <span class="flex items-center gap-2">
+                        <span>🎬</span>
+                        <span id="shop-ad-label">Reklam İzle</span>
+                    </span>
+                    <span id="shop-ad-badge" class="bg-white/20 px-2.5 py-0.5 rounded-lg text-xs font-black">+1 İpucu</span>
+                </button>
+
+                <button id="buy-pack-btn" class="btn-pill w-full flex items-center justify-between bg-slate-800 hover:bg-slate-900 text-white font-extrabold px-4 py-3.5 rounded-2xl shadow-md text-sm">
+                    <span class="flex items-center gap-2">
+                        <span>✨</span>
+                        <span id="shop-pack-label">İpucu Paketi</span>
+                    </span>
+                    <span id="shop-pack-badge" class="bg-amber-400 text-slate-900 px-2.5 py-0.5 rounded-lg text-xs font-black">+5 İpucu</span>
+                </button>
+            </div>
+
+            <div id="ad-progress-box" class="hidden mt-4 pt-3 border-t border-slate-100">
+                <p class="text-xs font-extrabold text-emerald-600 mb-1.5" id="ad-timer-text">Reklam oynatılıyor... (3)</p>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="ad-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let soundEnabled = true;
+        let hapticEnabled = true;
+        let lang = 'tr';
+        let audioCtx = null;
+
+        const I18N = {
+            tr: {
+                loadingTips: [
+                    'Günde 20 dakika ray bulmacası çözmek zihni dinginleştirir ve uykuya geçişi kolaylaştırır.',
+                    'Kısa mantık egzersizleri odaklanma süreni artırır ve günün stresini azaltır.',
+                    'Adım adım plan yapmak hafızayı güçlendiren en keyifli zihin egzersizidir.',
+                    'Sakin bir tempo ile bulmaca çözmek zihinsel yorgunluğu hafifletir ve rahatlatır.'
+                ],
+                levelSub: (lvl, sz) => `Bölüm ${lvl} • ${sz}×${sz}`,
+                streakBadge: (st, bonus) => `🔥 ${st} Seri (+${bonus}★)`,
+                diff: {
+                    easy: 'Kolay',
+                    normal: 'Normal',
+                    hard: 'Zor',
+                    veryHard: 'Çok Zor',
+                    superHard: 'Süper Zor'
+                },
+                btnHint: 'İpucu',
+                btnRotate: 'Ray Seç',
+                btnReset: 'Sıfırla',
+                btnNew: 'Yeni',
+                shapeAuto: 'Oto',
+                settingsTitle: 'Ayarlar',
+                setSound: 'Efekt Sesleri',
+                setHaptic: 'Titreşim',
+                setLang: 'Dil',
+                tutSkip: 'Atla',
+                tutNext: 'Devam Et →',
+                tutStart: 'Oyuna Başla!',
+                tutSteps: [
+                    {
+                        badge: 'Adım 1 / 4 • Amaç',
+                        title: 'Kızağı İstasyona Bağla',
+                        desc: 'Soldaki Noel Baba kızağını sağdaki istasyon kapısına kesintisiz bir ray hattıyla ulaştır.'
+                    },
+                    {
+                        badge: 'Adım 2 / 4 • Basılı Tut & Kaydır',
+                        title: 'Parmakla Kaydırarak × Koy',
+                        desc: 'Ray geçmeyecek karelere tek tek basabilir veya parmağını basılı tutup kaydırarak tek seferde hepsine (×) koyabilirsin!'
+                    },
+                    {
+                        badge: 'Adım 3 / 4 • Ray Döşeme',
+                        title: 'Çift Dokun veya Ray Seç',
+                        desc: 'Ray koymak istediğin kareye hızlıca çift dokun (ya da basılı tutup sürükle). Köşe parçalar için alttaki "Ray Seç" butonunu kullan.'
+                    },
+                    {
+                        badge: 'Adım 4 / 4 • Sayılar & Canlar',
+                        title: 'Kenar Sayılarını Eşitle',
+                        desc: 'Üstteki ve soldaki sayılar o satırdaki ray adedini gösterir. Sayı tamamlanınca yeşile döner. 3 Noel canını koru!'
+                    }
+                ],
+                tutCompletedLabel: 'Tamamlandı',
+                tutLivesLabel: '3 Noel Canı',
+                winTitle: 'Harika Hat!',
+                winDiffTag: (label, sz) => `${label} (${sz}×${sz})`,
+                winDesc: (stars, st, rank) => `+${stars} Yıldız kazandın!${st >= 2 ? ` (${st}x Seri!)` : ''} Sıralaman: #${rank}`,
+                nextLevel: 'Sonraki Bölüm →',
+                goTitle: 'Canların Tükendi!',
+                goDesc: '3 yanlış ray yerleşimi yaptın ve seri sıfırlandı. Bu bölümü baştan denemek ister misin?',
+                retryBtn: '↻ Yeniden Başla',
+                lbTitle: 'Kış Ligi Sıralaması',
+                lbSub: (rank, sc) => `Şu an ${rank}. sıradasın • ${sc} Yıldız`,
+                lbYou: 'Sen (Oyuncu)',
+                shopTitle: 'İpucu Hakkın Bitti',
+                shopDesc: 'Doğru bir ray parçasını açmak için kısa bir reklam izleyebilir veya paket alabilirsin.',
+                shopAd: 'Reklam İzle',
+                shopAdBadge: '+1 İpucu',
+                shopPack: 'İpucu Paketi',
+                shopPackBadge: '+5 İpucu',
+                adPlaying: (s) => `Reklam oynatılıyor... (${s})`,
+                toastFixed: 'Bu kare sabit',
+                toastAllHints: 'Tüm yol ipuçları zaten açık!',
+                toastSelectCell: 'Önce tahtada bir kare seç',
+                toastResetLives: 'Bölüm sıfırlandı • 3 can yenilendi',
+                toastSkipStreak: 'Seri sıfırlandı! Yeni bölüm yüklendi',
+                toastSkipNew: (sz) => `Yeni bölüm oluşturuldu (${sz}×${sz})`,
+                toastAdAdded: '+1 İpucu eklendi!',
+                toastPackAdded: '+5 İpucu paketi eklendi!'
+            },
+            en: {
+                loadingTips: [
+                    'Playing 20 minutes of rail puzzles helps calm your mind and eases you into restful sleep.',
+                    'Short logic exercises boost focus and gently melt away daily stress.',
+                    'Planning routes step by step is one of the most relaxing workouts for your brain.',
+                    'Unwinding with calm spatial puzzles clears mental clutter before bedtime.'
+                ],
+                levelSub: (lvl, sz) => `Level ${lvl} • ${sz}×${sz}`,
+                streakBadge: (st, bonus) => `🔥 ${st} Streak (+${bonus}★)`,
+                diff: {
+                    easy: 'Easy',
+                    normal: 'Normal',
+                    hard: 'Hard',
+                    veryHard: 'Very Hard',
+                    superHard: 'Super Hard'
+                },
+                btnHint: 'Hint',
+                btnRotate: 'Pick Rail',
+                btnReset: 'Reset',
+                btnNew: 'New',
+                shapeAuto: 'Auto',
+                settingsTitle: 'Settings',
+                setSound: 'Sound Effects',
+                setHaptic: 'Vibration',
+                setLang: 'Language',
+                tutSkip: 'Skip',
+                tutNext: 'Continue →',
+                tutStart: 'Start Playing!',
+                tutSteps: [
+                    {
+                        badge: 'Step 1 / 4 • Goal',
+                        title: 'Connect Sleigh to Station',
+                        desc: 'Build a continuous railway track from Santa’s sleigh on the left to the station gate on the right.'
+                    },
+                    {
+                        badge: 'Step 2 / 4 • Hold & Swipe',
+                        title: 'Swipe to Place × Marks',
+                        desc: 'Tap empty cells or hold and swipe across multiple cells to mark them with (×) at once!'
+                    },
+                    {
+                        badge: 'Step 3 / 4 • Laying Rails',
+                        title: 'Double Tap or Pick Rail',
+                        desc: 'Double-tap a cell to lay a rail (or hold and drag). Use "Pick Rail" below for custom corner pieces.'
+                    },
+                    {
+                        badge: 'Step 4 / 4 • Clues & Lives',
+                        title: 'Match Row & Column Numbers',
+                        desc: 'Edge numbers show how many rails belong in each row/column. They turn green when matched. Protect your 3 lives!'
+                    }
+                ],
+                tutCompletedLabel: 'Matched',
+                tutLivesLabel: '3 Holiday Lives',
+                winTitle: 'Great Track!',
+                winDiffTag: (label, sz) => `${label} (${sz}×${sz})`,
+                winDesc: (stars, st, rank) => `Earned +${stars} Stars!${st >= 2 ? ` (${st}x Streak!)` : ''} Rank: #${rank}`,
+                nextLevel: 'Next Level →',
+                goTitle: 'Out of Lives!',
+                goDesc: 'You made 3 wrong rail placements and your streak reset. Want to retry this level?',
+                retryBtn: '↻ Try Again',
+                lbTitle: 'Winter League',
+                lbSub: (rank, sc) => `Currently #${rank} • ${sc} Stars`,
+                lbYou: 'You (Player)',
+                shopTitle: 'Out of Hints',
+                shopDesc: 'Watch a short ad or grab a hint pack to reveal a guaranteed track piece.',
+                shopAd: 'Watch Ad',
+                shopAdBadge: '+1 Hint',
+                shopPack: 'Hint Pack',
+                shopPackBadge: '+5 Hints',
+                adPlaying: (s) => `Playing ad... (${s})`,
+                toastFixed: 'This cell is locked',
+                toastAllHints: 'All path hints are already revealed!',
+                toastSelectCell: 'Select a cell on the board first',
+                toastResetLives: 'Level reset • 3 lives restored',
+                toastSkipStreak: 'Streak reset! New level loaded',
+                toastSkipNew: (sz) => `New level generated (${sz}×${sz})`,
+                toastAdAdded: '+1 Hint added!',
+                toastPackAdded: '+5 Hint pack added!'
+            }
+        };
+
+        function t() {
+            return I18N[lang] || I18N.tr;
+        }
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                const now = ctx.currentTime;
+
+                if (type === 'rail') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.exponentialRampToValueAtTime(380, now + 0.05);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.065);
+                } else if (type === 'mark') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(210, now);
+                    osc.frequency.exponentialRampToValueAtTime(150, now + 0.04);
+                    gain.gain.setValueAtTime(0.07, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else if (type === 'clear') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.exponentialRampToValueAtTime(220, now + 0.04);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else if (type === 'error') {
+                    [255, 195].forEach((freq, idx) => {
+                        const t0 = now + idx * 0.065;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, t0);
+                        osc.frequency.exponentialRampToValueAtTime(freq * 0.92, t0 + 0.09);
+                        gain.gain.setValueAtTime(0.001, t0);
+                        gain.gain.linearRampToValueAtTime(0.085, t0 + 0.012);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.11);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(t0);
+                        osc.stop(t0 + 0.12);
+                    });
+                } else if (type === 'jingle') {
+                    const warmNotes = [523.25, 659.25, 783.99, 987.77];
+                    warmNotes.forEach((freq, i) => {
+                        const start = now + i * 0.085;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, start);
+                        gain.gain.setValueAtTime(0.0001, start);
+                        gain.gain.linearRampToValueAtTime(0.11, start + 0.025);
+                        gain.gain.exponentialRampToValueAtTime(0.0005, start + 0.65);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(start);
+                        osc.stop(start + 0.68);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let level = 1;
+        let score = 0;
+        let streak = 0;
+        let hints = 3;
+        let lives = 3;
+        let tutorialSeen = false;
+        const MAX_LIVES = 3;
+        let gridSize = 5;
+        let wrongFlashCell = null;
+        let isGameOver = false;
+        let lockedWrongCells = [];
+
+        function saveProgress() {
+            try {
+                localStorage.setItem('snowrail_save_v1', JSON.stringify({
+                    level,
+                    score,
+                    streak,
+                    hints,
+                    soundEnabled,
+                    hapticEnabled,
+                    lang,
+                    tutorialSeen
+                }));
+                if (tutorialSeen) {
+                    localStorage.setItem('snowrail_tutorial_done_v1', '1');
+                }
+            } catch (e) {}
+        }
+
+        function loadProgress() {
+            try {
+                if (localStorage.getItem('snowrail_tutorial_done_v1') === '1') {
+                    tutorialSeen = true;
+                }
+                const raw = localStorage.getItem('snowrail_save_v1');
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (typeof data.level === 'number' && data.level >= 1) level = data.level;
+                if (typeof data.score === 'number' && data.score >= 0) score = data.score;
+                if (typeof data.streak === 'number' && data.streak >= 0) streak = data.streak;
+                if (typeof data.hints === 'number' && data.hints >= 0) hints = data.hints;
+                if (data.tutorialSeen === true) tutorialSeen = true;
+                if (typeof data.soundEnabled === 'boolean') soundEnabled = data.soundEnabled;
+                if (typeof data.hapticEnabled === 'boolean') hapticEnabled = data.hapticEnabled;
+                if (data.lang === 'tr' || data.lang === 'en') lang = data.lang;
+            } catch (e) {}
+        }
+
+        function triggerHaptic(pattern) {
+            if (!hapticEnabled) return;
+            try {
+                if (navigator.vibrate) navigator.vibrate(pattern);
+            } catch (e) {}
+        }
+
+        function syncSettingsUI() {
+            const sBtn = document.getElementById('toggle-sound-btn');
+            const sKnob = document.getElementById('toggle-sound-knob');
+            if (sBtn && sKnob) {
+                sBtn.className = `w-12 h-7 rounded-full p-1 transition-colors flex items-center ${soundEnabled ? 'bg-emerald-500' : 'bg-slate-300'}`;
+                sKnob.className = `w-5 h-5 rounded-full bg-white shadow transform transition-transform ${soundEnabled ? 'translate-x-5' : 'translate-x-0'}`;
+            }
+
+            const hBtn = document.getElementById('toggle-haptic-btn');
+            const hKnob = document.getElementById('toggle-haptic-knob');
+            if (hBtn && hKnob) {
+                hBtn.className = `w-12 h-7 rounded-full p-1 transition-colors flex items-center ${hapticEnabled ? 'bg-emerald-500' : 'bg-slate-300'}`;
+                hKnob.className = `w-5 h-5 rounded-full bg-white shadow transform transition-transform ${hapticEnabled ? 'translate-x-5' : 'translate-x-0'}`;
+            }
+
+            const trBtn = document.getElementById('lang-tr-btn');
+            const enBtn = document.getElementById('lang-en-btn');
+            if (trBtn && enBtn) {
+                trBtn.className = lang === 'tr'
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-black bg-slate-800 text-white transition'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-black text-slate-500 hover:text-slate-800 transition';
+                enBtn.className = lang === 'en'
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-black bg-slate-800 text-white transition'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-black text-slate-500 hover:text-slate-800 transition';
+            }
+        }
+
+        function applyLanguage() {
+            const tr = t();
+            document.documentElement.lang = lang;
+            document.getElementById('btn-hint-label').textContent = tr.btnHint;
+            document.getElementById('btn-rotate-label').textContent = tr.btnRotate;
+            document.getElementById('btn-reset-label').textContent = tr.btnReset;
+            document.getElementById('btn-new-label').textContent = tr.btnNew;
+            document.getElementById('shape-auto-btn').textContent = tr.shapeAuto;
+
+            document.getElementById('set-title').textContent = tr.settingsTitle;
+            document.getElementById('set-sound-label').textContent = tr.setSound;
+            document.getElementById('set-haptic-label').textContent = tr.setHaptic;
+            document.getElementById('set-lang-label').textContent = tr.setLang;
+
+            document.getElementById('tut-skip-btn').textContent = tr.tutSkip;
+            document.getElementById('win-title').textContent = tr.winTitle;
+            document.getElementById('next-level-btn').textContent = tr.nextLevel;
+            document.getElementById('go-title').textContent = tr.goTitle;
+            document.getElementById('go-desc').textContent = tr.goDesc;
+            document.getElementById('retry-level-btn').textContent = tr.retryBtn;
+            document.getElementById('lb-title').textContent = tr.lbTitle;
+            document.getElementById('shop-title').textContent = tr.shopTitle;
+            document.getElementById('shop-desc').textContent = tr.shopDesc;
+            document.getElementById('shop-ad-label').textContent = tr.shopAd;
+            document.getElementById('shop-ad-badge').textContent = tr.shopAdBadge;
+            document.getElementById('shop-pack-label').textContent = tr.shopPack;
+            document.getElementById('shop-pack-badge').textContent = tr.shopPackBadge;
+
+            syncSettingsUI();
+            updateHeader();
+            renderTutorialStep();
+        }
+
+        const FINGER_SVG = `
+            <svg class="w-8 h-8 drop-shadow-md" viewBox="0 0 36 36" fill="none">
+                <path d="M14 14V7.5C14 6.1 15.1 5 16.5 5C17.9 5 19 6.1 19 7.5V15.5L24.5 17.5C26.2 18.1 27.3 19.8 27 21.6L25.7 28.5C25.3 30.5 23.5 32 21.4 32H14.5C12.5 32 10.7 30.8 10 29L7.2 22C6.6 20.6 7.3 19 8.7 18.5C10 18 11.4 18.6 12.1 19.8L14 23V14Z" fill="#FFFBEB" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="16.5" cy="6.5" r="4" fill="#F59E0B" fill-opacity="0.35"/>
+            </svg>`;
+
+        const X_BADGE_HTML = `
+            <div class="w-7 h-7 rounded-full bg-sky-100/80 flex items-center justify-center relative">
+                <span class="text-rose-800 font-black text-lg leading-none">×</span>
+                <span class="w-1 h-1 rounded-full bg-amber-500 absolute top-1 left-1"></span>
+                <span class="w-1 h-1 rounded-full bg-amber-500 absolute bottom-1 right-1"></span>
+            </div>`;
+
+        const TUTORIAL_VISUALS = [
+            () => `
+                    <div class="flex items-center gap-0 bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="w-11 h-11 rounded-l-xl bg-sky-100 border border-slate-200 flex items-center justify-center text-2xl relative">
+                            <span class="absolute left-0 w-1.5 h-6 bg-slate-800 rounded-r"></span>
+                            🛷
+                        </div>
+                        <div class="w-11 h-11 bg-white border-y border-r border-slate-200 flex items-center justify-center">
+                            <svg class="w-11 h-11" viewBox="0 0 32 32">
+                                <line x1="6" y1="7" x2="6" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="16" y1="7" x2="16" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="26" y1="7" x2="26" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/>
+                                <line x1="0" y1="12" x2="32" y2="12" stroke="#0F172A" stroke-width="2.4"/><line x1="0" y1="20" x2="32" y2="20" stroke="#0F172A" stroke-width="2.4"/>
+                            </svg>
+                        </div>
+                        <div class="w-11 h-11 rounded-r-xl bg-emerald-50 border-y border-r border-slate-200 flex items-center justify-center relative">
+                            <svg class="w-11 h-11" viewBox="0 0 32 32">
+                                <line x1="6" y1="7" x2="6" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="16" y1="7" x2="16" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="26" y1="7" x2="26" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/>
+                                <line x1="0" y1="12" x2="32" y2="12" stroke="#047857" stroke-width="2.4"/><line x1="0" y1="20" x2="32" y2="20" stroke="#047857" stroke-width="2.4"/>
+                            </svg>
+                            <span class="absolute right-0 w-1.5 h-6 bg-rose-800 rounded-l flex items-center justify-center">
+                                <span class="w-1 h-1 rounded-full bg-amber-300"></span>
+                            </span>
+                        </div>
+                    </div>`,
+            () => `
+                    <div class="relative w-[138px] h-[54px]">
+                        <div class="grid grid-cols-3 w-full h-full bg-white rounded-xl border border-slate-300 overflow-hidden shadow-sm">
+                            <div class="border-r border-slate-200 flex items-center justify-center"><div class="anim-mark-1">${X_BADGE_HTML}</div></div>
+                            <div class="border-r border-slate-200 flex items-center justify-center"><div class="anim-mark-2">${X_BADGE_HTML}</div></div>
+                            <div class="flex items-center justify-center"><div class="anim-mark-3">${X_BADGE_HTML}</div></div>
+                        </div>
+                        <div class="anim-swipe-finger absolute top-0 left-0 pointer-events-none z-10">
+                            ${FINGER_SVG}
+                        </div>
+                    </div>`,
+            () => `
+                    <div class="relative w-[138px] h-[54px]">
+                        <div class="grid grid-cols-3 w-full h-full bg-white rounded-xl border border-slate-300 overflow-hidden shadow-sm">
+                            <div class="border-r border-slate-200 bg-sky-50 flex items-center justify-center">
+                                <svg class="w-11 h-11" viewBox="0 0 32 32">
+                                    <line x1="6" y1="7" x2="6" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="16" y1="7" x2="16" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="26" y1="7" x2="26" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/>
+                                    <line x1="0" y1="12" x2="32" y2="12" stroke="#0F172A" stroke-width="2.4"/><line x1="0" y1="20" x2="32" y2="20" stroke="#0F172A" stroke-width="2.4"/>
+                                </svg>
+                            </div>
+                            <div class="border-r border-slate-200 flex items-center justify-center relative">
+                                <span class="anim-ripple absolute w-8 h-8 rounded-full border-2 border-amber-400"></span>
+                                <svg class="anim-rail-reveal w-11 h-11" viewBox="0 0 32 32">
+                                    <line x1="6" y1="7" x2="6" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="16" y1="7" x2="16" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="26" y1="7" x2="26" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/>
+                                    <line x1="0" y1="12" x2="32" y2="12" stroke="#0F172A" stroke-width="2.4"/><line x1="0" y1="20" x2="32" y2="20" stroke="#0F172A" stroke-width="2.4"/>
+                                </svg>
+                            </div>
+                            <div class="bg-sky-50 flex items-center justify-center">
+                                <svg class="w-11 h-11" viewBox="0 0 32 32">
+                                    <line x1="6" y1="7" x2="6" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="16" y1="7" x2="16" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/><line x1="26" y1="7" x2="26" y2="25" stroke="#B87D4B" stroke-width="3" stroke-linecap="round"/>
+                                    <line x1="0" y1="12" x2="32" y2="12" stroke="#0F172A" stroke-width="2.4"/><line x1="0" y1="20" x2="32" y2="20" stroke="#0F172A" stroke-width="2.4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="anim-dtap-finger absolute top-0 left-0 pointer-events-none z-10">
+                            ${FINGER_SVG}
+                        </div>
+                    </div>`,
+            () => `
+                    <div class="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="flex flex-col items-center">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 font-black text-base">3</span>
+                            <span class="text-[10px] font-bold text-slate-400 mt-1">${t().tutCompletedLabel}</span>
+                        </div>
+                        <span class="text-slate-200 text-xl">|</span>
+                        <div class="flex flex-col items-center">
+                            <div class="flex items-center gap-1">
+                                <svg class="w-5 h-5" viewBox="0 0 32 32" fill="#FB7185"><path d="M16 27.2C16 27.2 4.5 19.6 4.5 11.4C4.5 7.7 7.4 5 10.9 5C13.1 5 15 6.1 16 7.8C17 6.1 18.9 5 21.1 5C24.6 5 27.5 7.7 27.5 11.4C27.5 19.6 16 27.2 16 27.2Z"/></svg>
+                                <svg class="w-5 h-5" viewBox="0 0 32 32" fill="#FB7185"><path d="M16 27.2C16 27.2 4.5 19.6 4.5 11.4C4.5 7.7 7.4 5 10.9 5C13.1 5 15 6.1 16 7.8C17 6.1 18.9 5 21.1 5C24.6 5 27.5 7.7 27.5 11.4C27.5 19.6 16 27.2 16 27.2Z"/></svg>
+                                <svg class="w-5 h-5" viewBox="0 0 32 32" fill="#FB7185"><path d="M16 27.2C16 27.2 4.5 19.6 4.5 11.4C4.5 7.7 7.4 5 10.9 5C13.1 5 15 6.1 16 7.8C17 6.1 18.9 5 21.1 5C24.6 5 27.5 7.7 27.5 11.4C27.5 19.6 16 27.2 16 27.2Z"/></svg>
+                            </div>
+                            <span class="text-[10px] font-bold text-slate-400 mt-1">${t().tutLivesLabel}</span>
+                        </div>
+                    </div>`
+        ];
+
+        let tutStepIndex = 0;
+
+        function openTutorial(step = 0) {
+            tutStepIndex = step;
+            renderTutorialStep();
+            const modal = document.getElementById('tutorial-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTutorial() {
+            tutorialSeen = true;
+            saveProgress();
+            const modal = document.getElementById('tutorial-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderTutorialStep() {
+            const tr = t();
+            const steps = tr.tutSteps;
+            const data = steps[tutStepIndex];
+            document.getElementById('tut-badge').textContent = data.badge;
+            document.getElementById('tut-title').textContent = data.title;
+            document.getElementById('tut-desc').textContent = data.desc;
+            document.getElementById('tut-visual').innerHTML = TUTORIAL_VISUALS[tutStepIndex]();
+
+            for (let i = 0; i < steps.length; i++) {
+                const dot = document.getElementById(`tut-dot-${i}`);
+                if (i === tutStepIndex) {
+                    dot.className = 'w-6 h-2 rounded-full bg-slate-800 transition-all';
+                } else {
+                    dot.className = 'w-2 h-2 rounded-full bg-slate-200 transition-all';
+                }
+            }
+
+            const nextBtn = document.getElementById('tut-next-btn');
+            nextBtn.textContent = tutStepIndex === steps.length - 1 ? tr.tutStart : tr.tutNext;
+        }
+
+        document.getElementById('tut-next-btn').addEventListener('click', () => {
+            if (tutStepIndex < t().tutSteps.length - 1) {
+                tutStepIndex++;
+                renderTutorialStep();
+            } else {
+                closeTutorial();
+            }
+        });
+
+        document.getElementById('tut-skip-btn').addEventListener('click', () => {
+            closeTutorial();
+        });
+
+        document.getElementById('help-btn').addEventListener('click', () => {
+            openTutorial(0);
+        });
+
+        function runLoadingScreen(onFinished) {
+            const screen = document.getElementById('loading-screen');
+            const bar = document.getElementById('loading-bar');
+            const pctText = document.getElementById('loading-percent');
+            const tipEl = document.getElementById('loading-tip');
+            const sleighEl = document.getElementById('loading-sleigh');
+
+            const tips = t().loadingTips;
+            if (tipEl) {
+                tipEl.textContent = tips[Math.floor(Math.random() * tips.length)];
+            }
+
+            let pct = 8;
+            const interval = setInterval(() => {
+                pct += Math.floor(Math.random() * 15) + 12;
+                if (pct >= 100) {
+                    pct = 100;
+                    bar.style.width = '100%';
+                    pctText.textContent = '100%';
+                    clearInterval(interval);
+
+                    if (sleighEl) {
+                        sleighEl.style.opacity = '1';
+                        requestAnimationFrame(() => {
+                            sleighEl.style.transform = 'translateX(265px)';
+                        });
+                    }
+
+                    setTimeout(() => {
+                        screen.style.opacity = '0';
+                        setTimeout(() => {
+                            screen.style.display = 'none';
+                            if (onFinished) onFinished();
+                        }, 450);
+                    }, 760);
+                } else {
+                    bar.style.width = `${pct}%`;
+                    pctText.textContent = `${pct}%`;
+                }
+            }, 135);
+        }
+
+        const RIVALS = [
+            { name: 'BuzKralı', stars: 240 },
+            { name: 'KuzeyYıldızı', stars: 195 },
+            { name: 'Elif_TR', stars: 160 },
+            { name: 'KarTanesi', stars: 130 },
+            { name: 'MertKaya', stars: 105 },
+            { name: 'RenGeyiği', stars: 84 },
+            { name: 'Zeynep06', stars: 66 },
+            { name: 'FrostByte', stars: 50 },
+            { name: 'Caner_Ist', stars: 36 },
+            { name: 'AyazBeyi', stars: 24 },
+            { name: 'SelinKış', stars: 15 },
+            { name: 'Emirhan', stars: 8 }
+        ];
+
+        function getPlayerRank() {
+            const betterCount = RIVALS.filter(r => r.stars > score).length;
+            return Math.min(50, betterCount + 1 + Math.max(0, Math.floor((30 - Math.min(30, score)) * 1.1)));
+        }
+
+        function getDifficultyInfo(sz) {
+            const d = t().diff;
+            if (sz <= 5) return { label: d.easy, baseStars: 3, cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+            if (sz === 6) return { label: d.normal, baseStars: 3, cls: 'bg-sky-100 text-sky-800 border-sky-200' };
+            if (sz === 7) return { label: d.hard, baseStars: 4, cls: 'bg-amber-100 text-amber-800 border-amber-200' };
+            if (sz === 8) return { label: d.veryHard, baseStars: 5, cls: 'bg-orange-100 text-orange-800 border-orange-200' };
+            return { label: d.superHard, baseStars: 5, cls: 'bg-rose-100 text-rose-800 border-rose-200' };
+        }
+
+        let grid = [];
+        let railShapes = [];
+        let fixed = [];
+        let selectedCell = null;
+        let rowTargets = [];
+        let colTargets = [];
+        let startCell = { r: 0, c: 0 };
+        let endCell = { r: 0, c: 4 };
+        let solutionPath = [];
+
+        let isSolved = false;
+        let sleighProgress = 0;
+        let animFrameId = null;
+
+        let isDragging = false;
+        let dragAction = null;
+        let lastDragCell = null;
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 1700);
+        }
+
+        function generateLevel() {
+            cancelAnimationFrame(animFrameId);
+            isSolved = false;
+            isGameOver = false;
+            lives = MAX_LIVES;
+            wrongFlashCell = null;
+            sleighProgress = 0;
+            const sp = document.getElementById('shape-picker');
+            if (sp) sp.classList.add('hidden');
+
+            if (level === 1) gridSize = 5;
+            else if (level === 2) gridSize = 6;
+            else {
+                const sizes = [5, 6, 7, 8, 8, 9, 9];
+                gridSize = sizes[Math.floor(Math.random() * sizes.length)];
+            }
+
+            let bestPath = null;
+            const minLen = Math.max(gridSize * 2 - 1, Math.floor(gridSize * 2.1));
+            const maxLen = Math.floor(gridSize * gridSize * 0.72);
+
+            for (let attempt = 0; attempt < 400; attempt++) {
+                const sRow = Math.floor(Math.random() * gridSize);
+                const visited = Array.from({ length: gridSize }, () => Array(gridSize).fill(false));
+                const path = [{ r: sRow, c: 0 }];
+                visited[sRow][0] = true;
+
+                function dfs(r, c) {
+                    if (c === gridSize - 1 && path.length >= minLen) {
+                        const rUsed = Array(gridSize).fill(false);
+                        const cUsed = Array(gridSize).fill(false);
+                        for (const p of path) {
+                            rUsed[p.r] = true;
+                            cUsed[p.c] = true;
+                        }
+                        if (rUsed.every(Boolean) && cUsed.every(Boolean)) {
+                            return true;
+                        }
+                    }
+                    const dirs = [
+                        { dr: -1, dc: 0 },
+                        { dr: 1, dc: 0 },
+                        { dr: 0, dc: -1 },
+                        { dr: 0, dc: 1 }
+                    ];
+                    for (let i = dirs.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
+                    }
+
+                    for (const d of dirs) {
+                        const nr = r + d.dr;
+                        const nc = c + d.dc;
+                        if (nr < 0 || nr >= gridSize || nc < 0 || nc >= gridSize) continue;
+                        if (visited[nr][nc]) continue;
+                        if (path.length + 1 > maxLen) continue;
+
+                        let adjCount = 0;
+                        if (nr > 0 && visited[nr - 1][nc]) adjCount++;
+                        if (nr < gridSize - 1 && visited[nr + 1][nc]) adjCount++;
+                        if (nc > 0 && visited[nr][nc - 1]) adjCount++;
+                        if (nc < gridSize - 1 && visited[nr][nc + 1]) adjCount++;
+                        if (adjCount > 1) continue;
+
+                        visited[nr][nc] = true;
+                        path.push({ r: nr, c: nc });
+                        if (dfs(nr, nc)) return true;
+                        path.pop();
+                        visited[nr][nc] = false;
+                    }
+                    return false;
+                }
+
+                if (dfs(sRow, 0)) {
+                    bestPath = path;
+                    break;
+                }
+            }
+
+            if (!bestPath) {
+                bestPath = [];
+                for (let c = 0; c < gridSize; c++) {
+                    if (c % 2 === 0) {
+                        for (let r = 0; r < gridSize; r++) bestPath.push({ r, c });
+                    } else {
+                        for (let r = gridSize - 1; r >= 0; r--) bestPath.push({ r, c });
+                    }
+                }
+            }
+
+            solutionPath = bestPath;
+            startCell = solutionPath[0];
+            endCell = solutionPath[solutionPath.length - 1];
+
+            grid = Array.from({ length: gridSize }, () => Array(gridSize).fill(0));
+            railShapes = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
+            fixed = Array.from({ length: gridSize }, () => Array(gridSize).fill(false));
+            lockedWrongCells = Array.from({ length: gridSize }, () => Array(gridSize).fill(false));
+            selectedCell = null;
+            rowTargets = Array(gridSize).fill(0);
+            colTargets = Array(gridSize).fill(0);
+
+            for (const p of solutionPath) {
+                rowTargets[p.r]++;
+                colTargets[p.c]++;
+            }
+
+            grid[startCell.r][startCell.c] = 1;
+            fixed[startCell.r][startCell.c] = true;
+            grid[endCell.r][endCell.c] = 1;
+            fixed[endCell.r][endCell.c] = true;
+
+            const hintCount = Math.max(2, Math.floor(solutionPath.length * 0.25));
+            const middleCells = solutionPath.slice(1, -1);
+            for (let i = middleCells.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [middleCells[i], middleCells[j]] = [middleCells[j], middleCells[i]];
+            }
+            for (let i = 0; i < Math.min(hintCount, middleCells.length); i++) {
+                const cell = middleCells[i];
+                grid[cell.r][cell.c] = 1;
+                fixed[cell.r][cell.c] = true;
+            }
+
+            updateHeader();
+            render();
+        }
+
+        function resetCurrentLevelWithFullLives() {
+            isGameOver = false;
+            isSolved = false;
+            lives = MAX_LIVES;
+            wrongFlashCell = null;
+            selectedCell = null;
+            const sp = document.getElementById('shape-picker');
+            if (sp) sp.classList.add('hidden');
+
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    if (!fixed[r][c] || lockedWrongCells[r][c]) {
+                        grid[r][c] = 0;
+                        railShapes[r][c] = null;
+                        fixed[r][c] = false;
+                        lockedWrongCells[r][c] = false;
+                    }
+                }
+            }
+            updateHeader();
+            render();
+        }
+
+        function isCorrectRailPlacement(r, c, chosenShape = null) {
+            const idx = solutionPath.findIndex(p => p.r === r && p.c === c);
+            if (idx === -1) return false;
+            if (!chosenShape) return true;
+
+            const prev = solutionPath[idx - 1];
+            const next = solutionPath[idx + 1];
+            const needed = [];
+            if (prev) {
+                if (prev.r < r) needed.push('T');
+                if (prev.r > r) needed.push('B');
+                if (prev.c < c) needed.push('L');
+                if (prev.c > c) needed.push('R');
+            }
+            if (next) {
+                if (next.r < r) needed.push('T');
+                if (next.r > r) needed.push('B');
+                if (next.c < c) needed.push('L');
+                if (next.c > c) needed.push('R');
+            }
+            const expectedShape = needed.sort().join('');
+            return chosenShape === expectedShape;
+        }
+
+        let flashAnim = null;
+
+        function handleMistake(r, c) {
+            if (isGameOver || isSolved) return;
+            lives = Math.max(0, lives - 1);
+
+            grid[r][c] = 2;
+            railShapes[r][c] = null;
+            fixed[r][c] = true;
+            lockedWrongCells[r][c] = true;
+            if (selectedCell && selectedCell.r === r && selectedCell.c === c) {
+                selectedCell = null;
+            }
+
+            wrongFlashCell = { r, c, start: performance.now(), until: performance.now() + 620 };
+            playTone('error');
+            triggerHaptic([35, 40, 35]);
+            updateHeader();
+            render();
+
+            const wrapper = document.getElementById('canvas-wrapper');
+            if (wrapper) {
+                wrapper.classList.remove('board-shake');
+                void wrapper.offsetWidth;
+                wrapper.classList.add('board-shake');
+            }
+
+            function animateFlash() {
+                if (!wrongFlashCell) return;
+                render();
+                if (performance.now() < wrongFlashCell.until) {
+                    flashAnim = requestAnimationFrame(animateFlash);
+                } else {
+                    wrongFlashCell = null;
+                    render();
+                }
+            }
+            cancelAnimationFrame(flashAnim);
+            flashAnim = requestAnimationFrame(animateFlash);
+
+            if (lives <= 0) {
+                isGameOver = true;
+                streak = 0;
+                saveProgress();
+                updateHeader();
+                setTimeout(() => {
+                    const modal = document.getElementById('gameover-modal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }, 420);
+            }
+        }
+
+        function renderLivesBar() {
+            const bar = document.getElementById('lives-bar');
+            if (!bar) return;
+            bar.innerHTML = '';
+            for (let i = 0; i < MAX_LIVES; i++) {
+                const active = i < lives;
+                const item = document.createElement('div');
+                item.className = `transition-all duration-300 ${active ? 'scale-100 opacity-100' : 'scale-90 opacity-60'}`;
+                item.innerHTML = active
+                    ? `<svg class="w-7 h-7 drop-shadow-sm" viewBox="0 0 32 32" fill="none">
+                        <defs>
+                            <linearGradient id="softHeart${i}" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#FDA4AF"/>
+                                <stop offset="45%" stop-color="#FB7185"/>
+                                <stop offset="100%" stop-color="#E11D48"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M16 27.2C16 27.2 4.5 19.6 4.5 11.4C4.5 7.7 7.4 5 10.9 5C13.1 5 15 6.1 16 7.8C17 6.1 18.9 5 21.1 5C24.6 5 27.5 7.7 27.5 11.4C27.5 19.6 16 27.2 16 27.2Z" fill="url(#softHeart${i})" stroke="#FFE4E6" stroke-width="1.2"/>
+                        <path d="M9.5 9.8C10.2 8.4 11.6 7.8 12.8 8.1" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linecap="round"/>
+                       </svg>`
+                    : `<svg class="w-7 h-7" viewBox="0 0 32 32" fill="none">
+                        <path d="M16 27.2C16 27.2 4.5 19.6 4.5 11.4C4.5 7.7 7.4 5 10.9 5C13.1 5 15 6.1 16 7.8C17 6.1 18.9 5 21.1 5C24.6 5 27.5 7.7 27.5 11.4C27.5 19.6 16 27.2 16 27.2Z" fill="#CBD5E1" stroke="#E2E8F0" stroke-width="1.2"/>
+                       </svg>`;
+                bar.appendChild(item);
+            }
+        }
+
+        function checkWin() {
+            if (isSolved) return;
+
+            for (let r = 0; r < gridSize; r++) {
+                let count = 0;
+                for (let c = 0; c < gridSize; c++) if (grid[r][c] === 1) count++;
+                if (count !== rowTargets[r]) return;
+            }
+            for (let c = 0; c < gridSize; c++) {
+                let count = 0;
+                for (let r = 0; r < gridSize; r++) if (grid[r][c] === 1) count++;
+                if (count !== colTargets[c]) return;
+            }
+
+            const railCells = [];
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    if (grid[r][c] === 1) railCells.push({ r, c });
+                }
+            }
+            if (railCells.length === 0) return;
+
+            function getConnectedNeighbors(r, c) {
+                const res = [];
+                const myShape = railShapes[r][c];
+                const checks = [
+                    { nr: r - 1, nc: c, myDir: 'T', nbDir: 'B' },
+                    { nr: r + 1, nc: c, myDir: 'B', nbDir: 'T' },
+                    { nr: r, nc: c - 1, myDir: 'L', nbDir: 'R' },
+                    { nr: r, nc: c + 1, myDir: 'R', nbDir: 'L' }
+                ];
+                for (const ch of checks) {
+                    if (ch.nr < 0 || ch.nr >= gridSize || ch.nc < 0 || ch.nc >= gridSize) continue;
+                    if (grid[ch.nr][ch.nc] !== 1) continue;
+                    const nbShape = railShapes[ch.nr][ch.nc];
+                    if (myShape && !myShape.includes(ch.myDir)) continue;
+                    if (nbShape && !nbShape.includes(ch.nbDir)) continue;
+                    res.push({ r: ch.nr, c: ch.nc });
+                }
+                return res;
+            }
+
+            const visited = Array.from({ length: gridSize }, () => Array(gridSize).fill(false));
+            const parent = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
+            const queue = [{ r: startCell.r, c: startCell.c }];
+            visited[startCell.r][startCell.c] = true;
+            let visitedCount = 0;
+
+            while (queue.length > 0) {
+                const curr = queue.shift();
+                visitedCount++;
+                const nbs = getConnectedNeighbors(curr.r, curr.c);
+                const isEndPoint = (curr.r === startCell.r && curr.c === startCell.c) ||
+                                   (curr.r === endCell.r && curr.c === endCell.c);
+
+                if (isEndPoint && nbs.length !== 1) return;
+                if (!isEndPoint && nbs.length !== 2) return;
+
+                for (const nb of nbs) {
+                    if (!visited[nb.r][nb.c]) {
+                        visited[nb.r][nb.c] = true;
+                        parent[nb.r][nb.c] = curr;
+                        queue.push(nb);
+                    }
+                }
+            }
+
+            if (!visited[endCell.r][endCell.c]) return;
+            if (visitedCount !== railCells.length) return;
+
+            const activePath = [];
+            let trace = { r: endCell.r, c: endCell.c };
+            while (trace) {
+                activePath.unshift(trace);
+                trace = parent[trace.r][trace.c];
+            }
+            if (activePath.length > 1) {
+                solutionPath = activePath;
+            }
+
+            triggerWin();
+        }
+
+        function updateHeader() {
+            const diff = getDifficultyInfo(gridSize);
+            const diffBadge = document.getElementById('difficulty-badge');
+            diffBadge.textContent = diff.label;
+            diffBadge.className = `text-[11px] font-black px-2.5 py-0.5 rounded-full border ${diff.cls}`;
+
+            document.getElementById('level-subtitle').textContent = t().levelSub(level, gridSize);
+            document.getElementById('score-display').textContent = score;
+            document.getElementById('rank-badge').textContent = `#${getPlayerRank()}`;
+            document.getElementById('hint-badge').textContent = hints;
+
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                streakBadge.textContent = t().streakBadge(streak, Math.min(4, streak - 1));
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+            renderLivesBar();
+            saveProgress();
+        }
+
+        function triggerWin() {
+            isSolved = true;
+            selectedCell = null;
+            playTone('jingle');
+            triggerHaptic([20, 30, 45]);
+
+            streak++;
+            const diff = getDifficultyInfo(gridSize);
+            const streakBonus = streak >= 2 ? Math.min(4, streak - 1) : 0;
+            const earnedStars = diff.baseStars + streakBonus;
+            score += earnedStars;
+            updateHeader();
+
+            const durationMs = Math.min(2600, Math.max(1500, solutionPath.length * 145));
+            const startTime = performance.now();
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const rawT = Math.min(1, elapsed / durationMs);
+                sleighProgress = rawT < 0.5
+                    ? 2 * rawT * rawT
+                    : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+
+                render();
+
+                if (rawT < 1) {
+                    animFrameId = requestAnimationFrame(step);
+                } else {
+                    setTimeout(() => {
+                        const rank = getPlayerRank();
+                        document.getElementById('win-diff-tag').textContent = t().winDiffTag(diff.label, gridSize);
+                        document.getElementById('win-desc').textContent = t().winDesc(earnedStars, streak, rank);
+                        const modal = document.getElementById('win-modal');
+                        modal.classList.remove('hidden');
+                        modal.classList.add('flex');
+                    }, 320);
+                }
+            }
+            animFrameId = requestAnimationFrame(step);
+        }
+
+        let currentDpr = 2;
+
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            const rect = wrapper.getBoundingClientRect();
+            currentDpr = Math.max(2, window.devicePixelRatio || 1);
+            const size = rect.width - (window.innerWidth < 640 ? 20 : 28);
+            canvas.width = Math.round(size * currentDpr);
+            canvas.height = Math.round(size * currentDpr);
+            ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            render();
+        }
+
+        function render() {
+            const size = canvas.width / currentDpr;
+            ctx.clearRect(0, 0, size, size);
+
+            const labelSpace = Math.max(30, size * 0.11);
+            const boardSize = size - labelSpace - 8;
+            const cellSize = boardSize / gridSize;
+            const gridX = labelSpace;
+            const gridY = labelSpace;
+
+            ctx.font = `900 ${Math.max(13, cellSize * 0.42)}px 'Nunito', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (let c = 0; c < gridSize; c++) {
+                let count = 0;
+                for (let r = 0; r < gridSize; r++) if (grid[r][c] === 1) count++;
+                const target = colTargets[c];
+                ctx.fillStyle = count === target ? '#10B981' : (count > target ? '#EF4444' : '#64748B');
+                ctx.fillText(target, gridX + c * cellSize + cellSize / 2, gridY / 2 + 2);
+            }
+
+            for (let r = 0; r < gridSize; r++) {
+                let count = 0;
+                for (let c = 0; c < gridSize; c++) if (grid[r][c] === 1) count++;
+                const target = rowTargets[r];
+                ctx.fillStyle = count === target ? '#10B981' : (count > target ? '#EF4444' : '#64748B');
+                ctx.fillText(target, gridX / 2, gridY + r * cellSize + cellSize / 2 + 1);
+            }
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(gridX, gridY, boardSize, boardSize, 14);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            ctx.clip();
+
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    const x = gridX + c * cellSize;
+                    const y = gridY + r * cellSize;
+                    if (lockedWrongCells[r] && lockedWrongCells[r][c]) {
+                        ctx.fillStyle = '#FFF1F2';
+                        ctx.fillRect(x, y, cellSize, cellSize);
+                    } else if (fixed[r][c]) {
+                        ctx.fillStyle = isSolved ? '#ECFDF5' : '#E0F2FE';
+                        ctx.fillRect(x, y, cellSize, cellSize);
+                    }
+                    if (wrongFlashCell && wrongFlashCell.r === r && wrongFlashCell.c === c) {
+                        const prog = Math.min(1, (performance.now() - wrongFlashCell.start) / 620);
+                        const alpha = Math.max(0, 1 - prog);
+                        ctx.fillStyle = `rgba(244, 63, 94, ${0.22 * alpha})`;
+                        ctx.fillRect(x, y, cellSize, cellSize);
+                        ctx.strokeStyle = `rgba(225, 29, 72, ${0.85 * alpha})`;
+                        ctx.lineWidth = 2.4;
+                        ctx.strokeRect(x + 1.5, y + 1.5, cellSize - 3, cellSize - 3);
+                    } else if (!isSolved && selectedCell && selectedCell.r === r && selectedCell.c === c && !fixed[r][c]) {
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+                        ctx.fillRect(x, y, cellSize, cellSize);
+                        ctx.strokeStyle = '#F59E0B';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(x + 1.5, y + 1.5, cellSize - 3, cellSize - 3);
+                    }
+                }
+            }
+
+            ctx.strokeStyle = '#E2E8F0';
+            ctx.lineWidth = 1.2;
+            for (let i = 1; i < gridSize; i++) {
+                const pos = i * cellSize;
+                ctx.beginPath();
+                ctx.moveTo(gridX + pos, gridY);
+                ctx.lineTo(gridX + pos, gridY + boardSize);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(gridX, gridY + pos);
+                ctx.lineTo(gridX + boardSize, gridY + pos);
+                ctx.stroke();
+            }
+
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    const x = gridX + c * cellSize;
+                    const y = gridY + r * cellSize;
+
+                    if (grid[r][c] === 2) {
+                        drawXMark(x, y, cellSize);
+                    } else if (grid[r][c] === 1) {
+                        drawRailCell(r, c, x, y, cellSize);
+                    }
+                }
+            }
+
+            drawStationGate(startCell.r, startCell.c, true, gridX, gridY, cellSize);
+            drawStationGate(endCell.r, endCell.c, false, gridX, gridY, cellSize);
+            drawSleighOnTrack(gridX, gridY, cellSize);
+
+            if (wrongFlashCell) {
+                const prog = Math.min(1, (performance.now() - wrongFlashCell.start) / 620);
+                const alpha = Math.max(0, 1 - Math.pow(prog, 1.5));
+                const wx = gridX + wrongFlashCell.c * cellSize + cellSize / 2;
+                const wy = gridY + wrongFlashCell.r * cellSize + cellSize * 0.25 - prog * 10;
+                const br = Math.max(8, cellSize * 0.16);
+
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = '#E11D48';
+                ctx.beginPath();
+                ctx.arc(wx, wy, br, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FDE68A';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 2;
+                ctx.lineCap = 'round';
+                const cr = br * 0.42;
+                ctx.beginPath();
+                ctx.moveTo(wx - cr, wy - cr);
+                ctx.lineTo(wx + cr, wy + cr);
+                ctx.moveTo(wx + cr, wy - cr);
+                ctx.lineTo(wx - cr, wy + cr);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        function drawXMark(x, y, cellSize) {
+            const cx = x + cellSize / 2;
+            const cy = y + cellSize / 2;
+            const pad = cellSize * 0.3;
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, cellSize * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#9F1239';
+            ctx.lineWidth = Math.max(2.6, cellSize * 0.068);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x + pad, y + pad);
+            ctx.lineTo(x + cellSize - pad, y + cellSize - pad);
+            ctx.moveTo(x + cellSize - pad, y + pad);
+            ctx.lineTo(x + pad, y + cellSize - pad);
+            ctx.stroke();
+
+            ctx.fillStyle = '#F59E0B';
+            const dotR = Math.max(1.4, cellSize * 0.032);
+            [
+                [x + pad, y + pad],
+                [x + cellSize - pad, y + cellSize - pad],
+                [x + cellSize - pad, y + pad],
+                [x + pad, y + cellSize - pad]
+            ].forEach(([dx, dy]) => {
+                ctx.beginPath();
+                ctx.arc(dx, dy, dotR, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.restore();
+        }
+
+        function drawRailCell(r, c, x, y, cellSize) {
+            const manual = railShapes[r][c];
+            let hasTop = false, hasBottom = false, hasLeft = false, hasRight = false;
+
+            if (manual) {
+                hasTop = manual.includes('T');
+                hasBottom = manual.includes('B');
+                hasLeft = manual.includes('L');
+                hasRight = manual.includes('R');
+            } else {
+                const isStart = (r === startCell.r && c === startCell.c);
+                const isEnd = (r === endCell.r && c === endCell.c);
+
+                const canConnect = (nr, nc, dirFromNeighbor) => {
+                    if (nr < 0 || nr >= gridSize || nc < 0 || nc >= gridSize) return false;
+                    if (grid[nr][nc] !== 1) return false;
+                    const nbManual = railShapes[nr][nc];
+                    if (nbManual && !nbManual.includes(dirFromNeighbor)) return false;
+                    return true;
+                };
+
+                hasTop = canConnect(r - 1, c, 'B');
+                hasBottom = canConnect(r + 1, c, 'T');
+                hasLeft = isStart || canConnect(r, c - 1, 'R');
+                hasRight = isEnd || canConnect(r, c + 1, 'L');
+            }
+
+            const cx = x + cellSize / 2;
+            const cy = y + cellSize / 2;
+            const half = cellSize / 2;
+            const tieHalf = cellSize * 0.27;
+            const gauge = cellSize * 0.135;
+
+            ctx.save();
+            const count = (hasTop ? 1 : 0) + (hasBottom ? 1 : 0) + (hasLeft ? 1 : 0) + (hasRight ? 1 : 0);
+
+            if (count === 0) {
+                drawStraightRail(x + cellSize * 0.16, cy, x + cellSize * 0.84, cy, true, cellSize, tieHalf, gauge);
+            } else if (count === 1) {
+                if (hasLeft) drawStraightRail(x, cy, cx + cellSize * 0.14, cy, true, cellSize, tieHalf, gauge);
+                if (hasRight) drawStraightRail(cx - cellSize * 0.14, cy, x + cellSize, cy, true, cellSize, tieHalf, gauge);
+                if (hasTop) drawStraightRail(cx, y, cx, cy + cellSize * 0.14, false, cellSize, tieHalf, gauge);
+                if (hasBottom) drawStraightRail(cx, cy - cellSize * 0.14, cx, y + cellSize, false, cellSize, tieHalf, gauge);
+            } else if (hasLeft && hasRight && !hasTop && !hasBottom) {
+                drawStraightRail(x, cy, x + cellSize, cy, true, cellSize, tieHalf, gauge);
+            } else if (hasTop && hasBottom && !hasLeft && !hasRight) {
+                drawStraightRail(cx, y, cx, y + cellSize, false, cellSize, tieHalf, gauge);
+            } else if (hasLeft && hasTop && !hasRight && !hasBottom) {
+                drawCurvedRail(x, y, half, 0, Math.PI / 2, tieHalf, gauge);
+            } else if (hasRight && hasTop && !hasLeft && !hasBottom) {
+                drawCurvedRail(x + cellSize, y, half, Math.PI / 2, Math.PI, tieHalf, gauge);
+            } else if (hasRight && hasBottom && !hasLeft && !hasTop) {
+                drawCurvedRail(x + cellSize, y + cellSize, half, Math.PI, Math.PI * 1.5, tieHalf, gauge);
+            } else if (hasLeft && hasBottom && !hasRight && !hasTop) {
+                drawCurvedRail(x, y + cellSize, half, Math.PI * 1.5, Math.PI * 2, tieHalf, gauge);
+            } else {
+                if (hasLeft) drawStraightRail(x, cy, cx, cy, true, cellSize, tieHalf, gauge);
+                if (hasRight) drawStraightRail(cx, cy, x + cellSize, cy, true, cellSize, tieHalf, gauge);
+                if (hasTop) drawStraightRail(cx, y, cx, cy, false, cellSize, tieHalf, gauge);
+                if (hasBottom) drawStraightRail(cx, cy, cx, y + cellSize, false, cellSize, tieHalf, gauge);
+            }
+            ctx.restore();
+        }
+
+        function drawStraightRail(x1, y1, x2, y2, isHorizontal, cellSize, tieHalf, gauge) {
+            const len = Math.hypot(x2 - x1, y2 - y1);
+            const steps = Math.max(2, Math.round(len / (cellSize * 0.27)));
+            const tieThick = Math.max(3.4, cellSize * 0.092);
+
+            for (let i = 0; i < steps; i++) {
+                const t = (i + 0.5) / steps;
+                const px = x1 + (x2 - x1) * t;
+                const py = y1 + (y2 - y1) * t;
+
+                ctx.lineCap = 'round';
+                ctx.lineWidth = tieThick + 1;
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
+                ctx.beginPath();
+                if (isHorizontal) {
+                    ctx.moveTo(px + 0.8, py - tieHalf + 1.2);
+                    ctx.lineTo(px + 0.8, py + tieHalf + 1.2);
+                } else {
+                    ctx.moveTo(px - tieHalf + 0.8, py + 1.2);
+                    ctx.lineTo(px + tieHalf + 0.8, py + 1.2);
+                }
+                ctx.stroke();
+
+                ctx.lineWidth = tieThick;
+                ctx.strokeStyle = '#B87D4B';
+                ctx.beginPath();
+                if (isHorizontal) {
+                    ctx.moveTo(px, py - tieHalf);
+                    ctx.lineTo(px, py + tieHalf);
+                } else {
+                    ctx.moveTo(px - tieHalf, py);
+                    ctx.lineTo(px + tieHalf, py);
+                }
+                ctx.stroke();
+
+                ctx.fillStyle = '#F59E0B';
+                const dotR = Math.max(1.3, tieThick * 0.26);
+                ctx.beginPath();
+                if (isHorizontal) {
+                    ctx.arc(px, py - tieHalf * 0.84, dotR, 0, Math.PI * 2);
+                    ctx.arc(px, py + tieHalf * 0.84, dotR, 0, Math.PI * 2);
+                } else {
+                    ctx.arc(px - tieHalf * 0.84, py, dotR, 0, Math.PI * 2);
+                    ctx.arc(px + tieHalf * 0.84, py, dotR, 0, Math.PI * 2);
+                }
+                ctx.fill();
+            }
+
+            const railWidth = Math.max(2.6, cellSize * 0.064);
+            ctx.lineCap = 'butt';
+
+            ctx.lineWidth = railWidth;
+            ctx.strokeStyle = isSolved ? '#047857' : '#0F172A';
+            ctx.beginPath();
+            if (isHorizontal) {
+                ctx.moveTo(x1, y1 - gauge);
+                ctx.lineTo(x2, y2 - gauge);
+                ctx.moveTo(x1, y1 + gauge);
+                ctx.lineTo(x2, y2 + gauge);
+            } else {
+                ctx.moveTo(x1 - gauge, y1);
+                ctx.lineTo(x2 - gauge, y2);
+                ctx.moveTo(x1 + gauge, y1);
+                ctx.lineTo(x2 + gauge, y2);
+            }
+            ctx.stroke();
+
+            ctx.lineWidth = Math.max(1, railWidth * 0.34);
+            ctx.strokeStyle = isSolved ? '#6EE7B7' : '#94A3B8';
+            ctx.beginPath();
+            if (isHorizontal) {
+                ctx.moveTo(x1, y1 - gauge - railWidth * 0.14);
+                ctx.lineTo(x2, y2 - gauge - railWidth * 0.14);
+                ctx.moveTo(x1, y1 + gauge - railWidth * 0.14);
+                ctx.lineTo(x2, y2 + gauge - railWidth * 0.14);
+            } else {
+                ctx.moveTo(x1 - gauge - railWidth * 0.14, y1);
+                ctx.lineTo(x2 - gauge - railWidth * 0.14, y2);
+                ctx.moveTo(x1 + gauge - railWidth * 0.14, y1);
+                ctx.lineTo(x2 + gauge - railWidth * 0.14, y2);
+            }
+            ctx.stroke();
+        }
+
+        function drawCurvedRail(cornerX, cornerY, radius, startAngle, endAngle, tieHalf, gauge) {
+            const cellSize = radius * 2;
+            const tieThick = Math.max(3.4, cellSize * 0.092);
+            const steps = 4;
+
+            for (let i = 0; i < steps; i++) {
+                const t = (i + 0.5) / steps;
+                const ang = startAngle + (endAngle - startAngle) * t;
+                const cos = Math.cos(ang);
+                const sin = Math.sin(ang);
+
+                const ix = cornerX + cos * (radius - tieHalf);
+                const iy = cornerY + sin * (radius - tieHalf);
+                const ox = cornerX + cos * (radius + tieHalf);
+                const oy = cornerY + sin * (radius + tieHalf);
+
+                ctx.lineCap = 'round';
+                ctx.lineWidth = tieThick + 1;
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
+                ctx.beginPath();
+                ctx.moveTo(ix + 0.8, iy + 1.2);
+                ctx.lineTo(ox + 0.8, oy + 1.2);
+                ctx.stroke();
+
+                ctx.lineWidth = tieThick;
+                ctx.strokeStyle = '#B87D4B';
+                ctx.beginPath();
+                ctx.moveTo(ix, iy);
+                ctx.lineTo(ox, oy);
+                ctx.stroke();
+
+                ctx.fillStyle = '#F59E0B';
+                const dotR = Math.max(1.3, tieThick * 0.26);
+                const ixDot = cornerX + cos * (radius - tieHalf * 0.84);
+                const iyDot = cornerY + sin * (radius - tieHalf * 0.84);
+                const oxDot = cornerX + cos * (radius + tieHalf * 0.84);
+                const oyDot = cornerY + sin * (radius + tieHalf * 0.84);
+                ctx.beginPath();
+                ctx.arc(ixDot, iyDot, dotR, 0, Math.PI * 2);
+                ctx.arc(oxDot, oyDot, dotR, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const railWidth = Math.max(2.6, cellSize * 0.064);
+            ctx.lineCap = 'butt';
+
+            ctx.lineWidth = railWidth;
+            ctx.strokeStyle = isSolved ? '#047857' : '#0F172A';
+            ctx.beginPath();
+            ctx.arc(cornerX, cornerY, radius - gauge, startAngle, endAngle);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cornerX, cornerY, radius + gauge, startAngle, endAngle);
+            ctx.stroke();
+
+            ctx.lineWidth = Math.max(1, railWidth * 0.34);
+            ctx.strokeStyle = isSolved ? '#6EE7B7' : '#94A3B8';
+            ctx.beginPath();
+            ctx.arc(cornerX, cornerY, radius - gauge, startAngle, endAngle);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cornerX, cornerY, radius + gauge, startAngle, endAngle);
+            ctx.stroke();
+        }
+
+        function drawStationGate(r, c, isStart, gridX, gridY, cellSize) {
+            const y = gridY + r * cellSize + cellSize / 2;
+            const x = isStart ? gridX : gridX + (c + 1) * cellSize;
+            const gateH = cellSize * 0.58;
+            const gateW = Math.max(7, cellSize * 0.12);
+
+            ctx.save();
+            ctx.fillStyle = isStart ? '#1E293B' : '#9F1239';
+            ctx.beginPath();
+            ctx.roundRect(
+                isStart ? x - 1 : x - gateW + 1,
+                y - gateH / 2,
+                gateW,
+                gateH,
+                4
+            );
+            ctx.fill();
+
+            if (!isStart) {
+                ctx.fillStyle = isSolved ? '#10B981' : '#FCD34D';
+                ctx.beginPath();
+                ctx.arc(x - gateW / 2, y, gateW * 0.32, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawSleighOnTrack(gridX, gridY, cellSize) {
+            if (!solutionPath || solutionPath.length === 0) return;
+
+            const waypoints = [];
+            waypoints.push({
+                x: gridX + startCell.c * cellSize + cellSize * 0.35,
+                y: gridY + startCell.r * cellSize + cellSize * 0.5
+            });
+
+            for (let i = 0; i < solutionPath.length - 1; i++) {
+                const curr = solutionPath[i];
+                const next = solutionPath[i + 1];
+                waypoints.push({
+                    x: gridX + ((curr.c + next.c) / 2 + 0.5) * cellSize,
+                    y: gridY + ((curr.r + next.r) / 2 + 0.5) * cellSize
+                });
+            }
+
+            waypoints.push({
+                x: gridX + endCell.c * cellSize + cellSize * 0.65,
+                y: gridY + endCell.r * cellSize + cellSize * 0.5
+            });
+
+            let sx = waypoints[0].x;
+            let sy = waypoints[0].y;
+            let angle = 0;
+
+            if (isSolved && waypoints.length > 1) {
+                const totalSegs = waypoints.length - 1;
+                const exactPos = sleighProgress * totalSegs;
+                const idx = Math.min(totalSegs - 1, Math.floor(exactPos));
+                const t = exactPos - idx;
+
+                const p0 = waypoints[Math.max(0, idx - 1)];
+                const p1 = waypoints[idx];
+                const p2 = waypoints[idx + 1];
+                const p3 = waypoints[Math.min(totalSegs, idx + 2)];
+
+                const t2 = t * t;
+                const t3 = t2 * t;
+                sx = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+                sy = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+
+                const dx = p2.x - p1.x;
+                const dy = p2.y - p1.y;
+                if (Math.hypot(dx, dy) > 0.01) {
+                    angle = Math.atan2(dy, dx);
+                }
+            }
+
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(angle);
+
+            const s = cellSize * 0.41;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+            ctx.beginPath();
+            ctx.ellipse(0, s * 0.52, s * 0.96, s * 0.22, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#065F46';
+            ctx.beginPath();
+            ctx.arc(-s * 0.44, -s * 0.36, s * 0.29, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#FBBF24';
+            ctx.lineWidth = Math.max(1.5, s * 0.07);
+            ctx.stroke();
+
+            ctx.fillStyle = '#F59E0B';
+            ctx.fillRect(-s * 0.32, -s * 0.48, s * 0.22, s * 0.22);
+            ctx.strokeStyle = '#9F1239';
+            ctx.lineWidth = Math.max(1.2, s * 0.05);
+            ctx.strokeRect(-s * 0.32, -s * 0.48, s * 0.22, s * 0.22);
+
+            ctx.strokeStyle = '#D97706';
+            ctx.lineWidth = Math.max(2.4, s * 0.12);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.52, s * 0.2);
+            ctx.lineTo(-s * 0.52, s * 0.44);
+            ctx.moveTo(s * 0.4, s * 0.2);
+            ctx.lineTo(s * 0.4, s * 0.44);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#B45309';
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.86, s * 0.44);
+            ctx.lineTo(s * 0.72, s * 0.44);
+            ctx.quadraticCurveTo(s * 1.08, s * 0.44, s * 1.0, s * 0.04);
+            ctx.stroke();
+
+            const bodyGrad = ctx.createLinearGradient(0, -s * 0.35, 0, s * 0.26);
+            bodyGrad.addColorStop(0, '#BE123C');
+            bodyGrad.addColorStop(0.55, '#9F1239');
+            bodyGrad.addColorStop(1, '#7F1D1D');
+            ctx.fillStyle = bodyGrad;
+
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.76, -s * 0.36);
+            ctx.quadraticCurveTo(-s * 0.46, -s * 0.12, s * 0.18, -s * 0.14);
+            ctx.quadraticCurveTo(s * 0.58, -s * 0.16, s * 0.76, -s * 0.34);
+            ctx.quadraticCurveTo(s * 0.82, s * 0.24, s * 0.38, s * 0.26);
+            ctx.lineTo(-s * 0.5, s * 0.26);
+            ctx.quadraticCurveTo(-s * 0.8, s * 0.24, -s * 0.76, -s * 0.36);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#FCD34D';
+            ctx.lineWidth = Math.max(2, s * 0.095);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.45)';
+            ctx.beginPath();
+            ctx.arc(s * 0.82, -s * 0.16, s * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#FEF08A';
+            ctx.beginPath();
+            ctx.arc(s * 0.8, -s * 0.16, s * 0.11, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#FDE68A';
+            ctx.beginPath();
+            ctx.arc(s * 0.08, -s * 0.36, s * 0.18, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(s * 0.15, -s * 0.29, s * 0.15, 0, Math.PI);
+            ctx.fill();
+
+            ctx.fillStyle = '#9F1239';
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.1, -s * 0.44);
+            ctx.lineTo(s * 0.24, -s * 0.44);
+            ctx.lineTo(-s * 0.16, -s * 0.68);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = Math.max(2, s * 0.08);
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.1, -s * 0.44);
+            ctx.lineTo(s * 0.24, -s * 0.44);
+            ctx.stroke();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(-s * 0.18, -s * 0.68, s * 0.085, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function getCellFromEvent(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+
+            const size = rect.width;
+            const labelSpace = Math.max(30, size * 0.11);
+            const boardSize = size - labelSpace - 8;
+            const cellSize = boardSize / gridSize;
+
+            const c = Math.floor((x - labelSpace) / cellSize);
+            const r = Math.floor((y - labelSpace) / cellSize);
+
+            if (r >= 0 && r < gridSize && c >= 0 && c < gridSize) {
+                return { r, c };
+            }
+            return null;
+        }
+
+        let lastTapTime = 0;
+        let lastTapKey = '';
+
+        function handlePointerDown(e) {
+            if (isSolved || isGameOver) return;
+            e.preventDefault();
+            const cell = getCellFromEvent(e);
+            if (!cell) return;
+
+            const cellKey = `${cell.r},${cell.c}`;
+            const now = performance.now();
+            const isDoubleTap = (cellKey === lastTapKey && (now - lastTapTime) < 320);
+            lastTapTime = now;
+            lastTapKey = cellKey;
+
+            isDragging = true;
+            lastDragCell = cellKey;
+
+            if (fixed[cell.r][cell.c]) {
+                showToast(t().toastFixed);
+                return;
+            }
+
+            selectedCell = { r: cell.r, c: cell.c };
+
+            if (isDoubleTap) {
+                const wasAlreadyRail = grid[cell.r][cell.c] === 1;
+                if (!wasAlreadyRail && !isCorrectRailPlacement(cell.r, cell.c, null)) {
+                    handleMistake(cell.r, cell.c);
+                    return;
+                }
+                grid[cell.r][cell.c] = 1;
+                railShapes[cell.r][cell.c] = null;
+                dragAction = 1;
+                playTone('rail');
+                render();
+                checkWin();
+                return;
+            }
+
+            const cur = grid[cell.r][cell.c];
+            let nextVal = cur === 0 ? 2 : 0;
+
+            grid[cell.r][cell.c] = nextVal;
+            railShapes[cell.r][cell.c] = null;
+            dragAction = nextVal;
+
+            if (nextVal === 2) playTone('mark');
+            else playTone('clear');
+
+            render();
+        }
+
+        function handlePointerMove(e) {
+            if (!isDragging || isSolved || isGameOver) return;
+            e.preventDefault();
+            const cell = getCellFromEvent(e);
+            if (!cell) return;
+
+            const key = `${cell.r},${cell.c}`;
+            if (key === lastDragCell) return;
+            lastDragCell = key;
+
+            if (fixed[cell.r][cell.c]) return;
+
+            if (dragAction === 2 && grid[cell.r][cell.c] === 0) {
+                grid[cell.r][cell.c] = 2;
+                railShapes[cell.r][cell.c] = null;
+                playTone('mark');
+                render();
+            } else if (dragAction === 1 && grid[cell.r][cell.c] !== 1) {
+                if (!isCorrectRailPlacement(cell.r, cell.c, null)) {
+                    handleMistake(cell.r, cell.c);
+                    return;
+                }
+                grid[cell.r][cell.c] = 1;
+                railShapes[cell.r][cell.c] = null;
+                selectedCell = { r: cell.r, c: cell.c };
+                playTone('rail');
+                render();
+                checkWin();
+            } else if (dragAction === 0 && grid[cell.r][cell.c] !== 0) {
+                grid[cell.r][cell.c] = 0;
+                railShapes[cell.r][cell.c] = null;
+                playTone('clear');
+                render();
+            }
+        }
+
+        function handlePointerUp() {
+            isDragging = false;
+            lastDragCell = null;
+        }
+
+        canvas.addEventListener('mousedown', handlePointerDown);
+        window.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerUp);
+
+        canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+        window.addEventListener('touchmove', handlePointerMove, { passive: false });
+        window.addEventListener('touchend', handlePointerUp);
+
+        document.getElementById('hint-btn').addEventListener('click', () => {
+            if (isSolved || isGameOver) return;
+            if (hints <= 0) {
+                const shopModal = document.getElementById('shop-modal');
+                shopModal.classList.remove('hidden');
+                shopModal.classList.add('flex');
+                return;
+            }
+
+            const candidates = solutionPath.filter(p => !fixed[p.r][p.c] && grid[p.r][p.c] !== 1);
+            const fallback = solutionPath.filter(p => !fixed[p.r][p.c]);
+            const pool = candidates.length > 0 ? candidates : fallback;
+
+            if (pool.length === 0) {
+                showToast(t().toastAllHints);
+                return;
+            }
+
+            const chosen = pool[Math.floor(Math.random() * pool.length)];
+            grid[chosen.r][chosen.c] = 1;
+            railShapes[chosen.r][chosen.c] = null;
+            fixed[chosen.r][chosen.c] = true;
+            hints--;
+            updateHeader();
+            playTone('rail');
+            render();
+            checkWin();
+        });
+
+        const shapePicker = document.getElementById('shape-picker');
+
+        document.getElementById('rotate-btn').addEventListener('click', () => {
+            if (isSolved || isGameOver) return;
+            shapePicker.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('.shape-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isSolved || isGameOver) return;
+                const chosenShape = btn.getAttribute('data-shape');
+
+                if (!selectedCell || fixed[selectedCell.r][selectedCell.c]) {
+                    let found = null;
+                    for (let r = gridSize - 1; r >= 0; r--) {
+                        for (let c = gridSize - 1; c >= 0; c--) {
+                            if (grid[r][c] === 1 && !fixed[r][c]) {
+                                found = { r, c };
+                                break;
+                            }
+                        }
+                        if (found) break;
+                    }
+                    if (!found) {
+                        showToast(t().toastSelectCell);
+                        return;
+                    }
+                    selectedCell = found;
+                }
+
+                const { r, c } = selectedCell;
+                const manualVal = chosenShape === 'AUTO' ? null : chosenShape;
+                const sameAsBefore = grid[r][c] === 1 && railShapes[r][c] === manualVal;
+
+                if (!sameAsBefore && !isCorrectRailPlacement(r, c, manualVal)) {
+                    handleMistake(r, c);
+                    return;
+                }
+
+                grid[r][c] = 1;
+                railShapes[r][c] = manualVal;
+                playTone('rail');
+                render();
+                checkWin();
+            });
+        });
+
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            if (isSolved || isGameOver) return;
+            shapePicker.classList.add('hidden');
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    if (!fixed[r][c] || lockedWrongCells[r][c]) {
+                        grid[r][c] = 0;
+                        railShapes[r][c] = null;
+                        fixed[r][c] = false;
+                        lockedWrongCells[r][c] = false;
+                    }
+                }
+            }
+            selectedCell = null;
+            playTone('clear');
+            render();
+        });
+
+        document.getElementById('retry-level-btn').addEventListener('click', () => {
+            const modal = document.getElementById('gameover-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            resetCurrentLevelWithFullLives();
+            showToast(t().toastResetLives);
+        });
+
+        document.getElementById('skip-btn').addEventListener('click', () => {
+            if (streak > 0) {
+                streak = 0;
+                showToast(t().toastSkipStreak);
+            } else {
+                showToast(t().toastSkipNew(gridSize));
+            }
+            level++;
+            generateLevel();
+        });
+
+        const lbModal = document.getElementById('leaderboard-modal');
+        document.getElementById('leaderboard-btn').addEventListener('click', () => {
+            const rank = getPlayerRank();
+            document.getElementById('lb-subtitle').textContent = t().lbSub(rank, score);
+
+            const combined = [
+                ...RIVALS.map(r => ({ name: r.name, stars: r.stars, isMe: false })),
+                { name: t().lbYou, stars: score, isMe: true }
+            ].sort((a, b) => b.stars - a.stars);
+
+            const listEl = document.getElementById('lb-list');
+            listEl.innerHTML = '';
+
+            combined.forEach((item, idx) => {
+                const displayRank = item.isMe ? rank : (idx + 1);
+                const row = document.createElement('div');
+                row.className = item.isMe
+                    ? 'flex items-center justify-between px-3 py-2 rounded-xl bg-amber-100/90 border border-amber-300 font-black text-slate-900 text-xs'
+                    : 'flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-100 font-bold text-slate-600 text-xs';
+
+                const medal = displayRank === 1 ? '🥇' : displayRank === 2 ? '🥈' : displayRank === 3 ? '🥉' : `#${displayRank}`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 text-center font-black">${medal}</span>
+                        <span>${item.name}</span>
+                    </div>
+                    <span class="text-amber-600 font-black">★ ${item.stars}</span>
+                `;
+                listEl.appendChild(row);
+            });
+
+            lbModal.classList.remove('hidden');
+            lbModal.classList.add('flex');
+        });
+
+        document.getElementById('close-lb-btn').addEventListener('click', () => {
+            lbModal.classList.add('hidden');
+            lbModal.classList.remove('flex');
+        });
+
+        document.getElementById('next-level-btn').addEventListener('click', () => {
+            const modal = document.getElementById('win-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            level++;
+            generateLevel();
+        });
+
+        const settingsModal = document.getElementById('settings-modal');
+        document.getElementById('settings-btn').addEventListener('click', () => {
+            syncSettingsUI();
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+        });
+
+        document.getElementById('close-settings-btn').addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        });
+
+        document.getElementById('toggle-sound-btn').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            syncSettingsUI();
+            saveProgress();
+            if (soundEnabled) playTone('rail');
+        });
+
+        document.getElementById('toggle-haptic-btn').addEventListener('click', () => {
+            hapticEnabled = !hapticEnabled;
+            syncSettingsUI();
+            saveProgress();
+            if (hapticEnabled) triggerHaptic(25);
+        });
+
+        document.getElementById('lang-tr-btn').addEventListener('click', () => {
+            if (lang === 'tr') return;
+            lang = 'tr';
+            applyLanguage();
+            saveProgress();
+        });
+
+        document.getElementById('lang-en-btn').addEventListener('click', () => {
+            if (lang === 'en') return;
+            lang = 'en';
+            applyLanguage();
+            saveProgress();
+        });
+
+        const shopModal = document.getElementById('shop-modal');
+        const adProgressBox = document.getElementById('ad-progress-box');
+        const adTimerText = document.getElementById('ad-timer-text');
+        const adBar = document.getElementById('ad-bar');
+        let adRunning = false;
+
+        document.getElementById('close-shop-btn').addEventListener('click', () => {
+            if (adRunning) return;
+            shopModal.classList.add('hidden');
+            shopModal.classList.remove('flex');
+        });
+
+        document.getElementById('watch-ad-btn').addEventListener('click', () => {
+            if (adRunning) return;
+            adRunning = true;
+            adProgressBox.classList.remove('hidden');
+            let sec = 3;
+            adTimerText.textContent = t().adPlaying(sec);
+            adBar.style.width = '10%';
+
+            const timer = setInterval(() => {
+                sec--;
+                adBar.style.width = `${((3 - sec) / 3) * 100}%`;
+                if (sec > 0) {
+                    adTimerText.textContent = t().adPlaying(sec);
+                } else {
+                    clearInterval(timer);
+                    adRunning = false;
+                    adProgressBox.classList.add('hidden');
+                    adBar.style.width = '0%';
+                    hints += 1;
+                    updateHeader();
+                    shopModal.classList.add('hidden');
+                    shopModal.classList.remove('flex');
+                    playTone('jingle');
+                    showToast(t().toastAdAdded);
+                }
+            }, 900);
+        });
+
+        document.getElementById('buy-pack-btn').addEventListener('click', () => {
+            if (adRunning) return;
+            hints += 5;
+            updateHeader();
+            shopModal.classList.add('hidden');
+            shopModal.classList.remove('flex');
+            playTone('jingle');
+            showToast(t().toastPackAdded);
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = () => {
+            loadProgress();
+            generateLevel();
+            applyLanguage();
+            resizeCanvas();
+            runLoadingScreen(() => {
+                if (!tutorialSeen) {
+                    openTutorial(0);
+                }
+            });
+        };
+    </script>
+</body>
+</html>
