@@ -1,0 +1,36 @@
+workflows:
+ios-capacitor-release:
+name: SnowRail iOS Release
+max_build_duration: 60
+instance_type: mac_mini_m2
+environment:
+ios_signing:
+distribution_type: app_store
+bundle_identifier: com.snowrail.game
+vars:
+XCODE_WORKSPACE: "ios/App/App.xcworkspace"
+XCODE_SCHEME: "App"
+node: 20
+xcode: latest
+cocoapods: default
+scripts:
+- name: Install dependencies (if package.json exists)
+script: |
+if [ -f package.json ]; then
+npm install --no-audit --no-fund
+fi
+- name: Sync Capacitor iOS
+script: |
+npx cap sync ios || true
+- name: Install CocoaPods
+script: |
+if [ -d "ios/App" ]; then
+cd ios/App && pod install --repo-update
+fi
+- name: Set up code signing & build IPA
+script: |
+xcode-project use-profiles
+xcode-project build-ipa --workspace "$XCODE_WORKSPACE" --scheme "$XCODE_SCHEME"
+artifacts:
+- build/ios/ipa/.ipa
+- /tmp/xcodebuild_logs/.log
