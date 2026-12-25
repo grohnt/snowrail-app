@@ -29,6 +29,10 @@
     header, nav, .fixed.top-0, .fixed.inset-0 {
       padding-top: max(env(safe-area-inset-top), 56px) !important;
     }
+    #root, #app, body > div:first-of-type {
+      margin-top: 60px !important;
+      height: calc(100vh - 60px) !important;
+    }
         .snow-card {
             background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(14px);
