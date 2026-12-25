@@ -2,9 +2,9 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>SnowRail</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
@@ -22,10 +22,17 @@
             font-family: 'Nunito', sans-serif;
             background: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #E0F2FE 55%, #DBEAFE 100%);
             margin: 0;
-            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            padding: max(env(safe-area-inset-top), 56px) env(safe-area-inset-right) max(env(safe-area-inset-bottom), 20px) env(safe-area-inset-left);
             overflow: hidden;
             touch-action: none;
         }
+    header, nav, .fixed.top-0, .fixed.inset-0 {
+      padding-top: max(env(safe-area-inset-top), 56px) !important;
+    }
+    #root, #app, body > div:first-of-type {
+      margin-top: 60px !important;
+      height: calc(100vh - 60px) !important;
+    }
         .snow-card {
             background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(14px);
